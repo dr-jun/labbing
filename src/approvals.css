@@ -1,0 +1,8 @@
+/* 승인 화면(src/Approvals.tsx) */
+.ap-h { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; font-size: 17px; } .ap-h em { font-style: normal; font-size: 13px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--raised); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.ap-list { list-style: none; margin: 0; padding: 4px 18px; } .ap { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); } .ap:first-child { border-top: 0; }
+.ap-main { flex: 1; min-width: 0; } .ap-main p { margin: 0; } .ap-kind { font-size: 13px; font-weight: 600; color: var(--accent); }
+.ap-name { display: block; padding: 0; border: 0; background: none; color: var(--ink); font-size: 16px; font-weight: 600; text-align: left; } .ap-name:hover { text-decoration: underline; }
+.ap-why { font-size: 14.5px; color: var(--ink2); } .ap-by { margin-top: 2px !important; font-size: 13px; color: var(--muted); word-break: keep-all; }
+.ap-btns { flex: none; display: flex; gap: 8px; } .ap.is-past .ap-name { font-weight: 500; }
+@media (max-width: 759px) { .ap { flex-wrap: wrap; gap: 10px 12px; } .ap-main { flex-basis: calc(100% - 60px); } .ap-btns { width: 100%; } .ap-btns button { flex: 1; height: 44px; } }

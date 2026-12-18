@@ -1,0 +1,38 @@
+/* 유리 봇. 그림 둘레에 그림자 자리(11%)가 있어 몸이 상자를 채우도록 조금 키워 겹칩니다. */
+.gbot { --sz: 36px; position: relative; width: var(--sz); height: var(--sz); display: inline-grid; place-items: center; flex: none; vertical-align: middle; }
+.gbot-body { position: absolute; inset: -11%; display: block; }
+/* 단추 안 아이콘 크기 규칙(.btn svg 따위)이 눈 그림에 걸리지 않게 합니다. */
+.gbot-body img, .gbot-body svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; margin: 0 !important; display: block; user-select: none; pointer-events: none; }
+.gbot-eye { fill: #fffdf7; transform-box: fill-box; transform-origin: center; animation: gbot-blink 5.6s infinite; }
+.gbot-eye-sh { fill: rgba(8, 16, 22, 0.34); transform-box: fill-box; transform-origin: center; animation: gbot-blink 5.6s infinite; }
+.gbot.still .gbot-eye, .gbot.still .gbot-eye-sh { animation: none; }
+.gbot-ring { position: absolute; inset: -4%; border-radius: 50%; border: 1.5px solid transparent; pointer-events: none; }
+/* 올린 그림은 상자에 꼭 맞는 둥근 네모로 */
+.gbot-body img.gbot-photo { inset: 9%; width: 82% !important; height: 82% !important; object-fit: cover; border-radius: 26%; }
+.gbot-body img.gbot-art { object-fit: contain; }
+@keyframes gbot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes gbot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4%); } }
+@keyframes gbot-tilt { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes gbot-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6%); } 75% { transform: translateX(6%); } }
+.gbot.mood-listening .gbot-body { animation: gbot-bob 1.4s ease-in-out infinite; }
+.gbot.mood-happy .gbot-body { animation: gbot-bob 1.8s ease-in-out infinite; }
+.gbot.mood-judging .gbot-ring { border: 1.5px dashed var(--accent); animation: spin 2.4s linear infinite; }
+.gbot.mood-judging .gbot-body { animation: gbot-tilt 1.6s ease-in-out infinite; }
+.gbot.mood-writing .gbot-ring { border-color: var(--accent); color: var(--accent); opacity: 0.8; animation: ring 1.3s ease-out infinite; }
+.gbot.mood-acting .gbot-ring { border-color: var(--good); border-right-color: transparent; border-bottom-color: transparent; animation: spin 1.1s linear infinite; }
+.gbot.mood-waiting .gbot-ring { border-color: var(--warn); color: var(--warn); opacity: 0.9; animation: ring 1.8s ease-out infinite; }
+.gbot.mood-blocked .gbot-body { animation: gbot-shake 0.36s ease-in-out 2; }
+.gbot.mood-blocked .gbot-body img { filter: saturate(0.4); }
+.gbot.mood-sleeping .gbot-body img { filter: saturate(0.35) brightness(0.85); }
+.gbot.mood-sleeping .gbot-eye, .gbot.mood-sleeping .gbot-eye-sh { transform: scaleY(0.14); animation: none; }
+@media (prefers-reduced-motion: reduce) { .gbot *, .gbot-eye { animation: none !important; } }
+
+/* 여러 봇을 겹쳐 보이는 묶음(폴더 · 채널) */
+.gcluster { --sz: 52px; position: relative; width: var(--sz); height: var(--sz); flex: none; display: inline-block; }
+.gcluster > * { position: absolute; }
+.gcluster > :nth-child(1) { left: 0; top: 2%; } .gcluster > :nth-child(2) { right: 0; top: 0; }
+.gcluster > :nth-child(3) { left: 4%; bottom: 0; } .gcluster > :nth-child(4) { right: 0; bottom: 0; }
+.gcluster.n1 > :nth-child(1) { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.gcluster.n2 > :nth-child(1) { top: 50%; transform: translateY(-50%); } .gcluster.n2 > :nth-child(2) { top: 50%; transform: translateY(-50%); }
+.gcluster.n3 > :nth-child(3) { left: 50%; transform: translateX(-50%); }
+.gcluster-more { width: 50%; height: 50%; border-radius: 50%; display: grid; place-items: center; font-size: calc(var(--sz) * 0.2); font-weight: 720; font-style: normal; background: var(--surface-3); color: var(--text-2); }

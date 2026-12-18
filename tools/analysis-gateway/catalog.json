@@ -1,0 +1,96 @@
+{
+  "datasets": {
+    "itch-behavior": {
+      "file": "data/itch_behavior.csv",
+      "title": "가려움 모델 동물 행동·척수 c-Fos (약물 3군)",
+      "sensitivity": "animal",
+      "min_cell": 5,
+      "identifiers": [
+        "animal_id"
+      ],
+      "units": {
+        "weight_g": "g",
+        "scratch_bouts_30min": "30분당 긁기 횟수",
+        "cfos_cells_dh": "척수 후각 c-Fos 양성 세포 수"
+      },
+      "description": "C57BL/6 생쥐 48마리. vehicle·compound_A·compound_B 세 군, 세 배치. 원자료는 랩 밖으로 나가지 않습니다.",
+      "project": "prj-05",
+      "lab": "ontology"
+    },
+    "skin-biopsy": {
+      "file": "data/skin_biopsy.csv",
+      "title": "아토피 환자·대조군 피부 생검 (사람 유래)",
+      "sensitivity": "phi",
+      "min_cell": 10,
+      "identifiers": [
+        "patient_code"
+      ],
+      "units": {
+        "itch_nrs": "가려움 숫자 평가 척도(0~10)",
+        "il31_pg_ml": "pg/mL",
+        "age": "세"
+      },
+      "description": "환자 18명·대조군 12명. 사람 유래 민감 정보라 최소 집단 10, 집계만 내보냅니다.",
+      "project": "prj-09",
+      "lab": "ontology"
+    },
+    "tslp-elisa": {
+      "file": "data/tslp_elisa.csv",
+      "lab": "demo",
+      "entity": "D-0379",
+      "title": "MC903 아토피 모델 혈청 TSLP ELISA(R-0379, BioTek Synergy H1)",
+      "sensitivity": "animal",
+      "min_cell": 5,
+      "identifiers": [
+        "mouse_id"
+      ],
+      "units": {
+        "std_conc_pg_ml": "pg/mL",
+        "od450_rep1": "OD450",
+        "od450_rep2": "OD450"
+      },
+      "description": "한 판(TEL-1958-P1): 표준 8점과 공백, 시료 16마리(vehicle 8 · MC903 8), 모두 2반복. 원자료는 랩 밖으로 나가지 않습니다.",
+      "project": "P-07 · 아토피 피부염 모델 TSLP 반응 비교",
+      "pipelines": [
+        "elisa-fit b361f69"
+      ]
+    },
+    "skin-flow": {
+      "file": "data/skin_flow.csv",
+      "lab": "demo",
+      "entity": "D-1181",
+      "title": "피부 소화 뒤 유세포 분석(R-1181, Cytek Aurora)",
+      "sensitivity": "animal",
+      "min_cell": 5,
+      "identifiers": [
+        "mouse_id"
+      ],
+      "units": {
+        "live_cells": "개",
+        "cd45_count": "개",
+        "cd4_count": "개(CD45+ 안)"
+      },
+      "description": "18마리, 세 군(vehicle · MC903 · MC903+anti-TSLP) 각 6마리, 두 배치. 원자료는 랩 밖으로 나가지 않습니다.",
+      "project": "P-07 · 아토피 피부염 모델 TSLP 반응 비교",
+      "pipelines": [
+        "flow-gating 3f9a1c2"
+      ]
+    }
+  },
+  "pipelines": {
+    "elisa-fit b361f69": {
+      "file": "pipelines/elisa_fit_b361f69.py",
+      "dataset": "tslp-elisa",
+      "title": "ELISA 4PL 표준곡선 적합과 군 비교",
+      "result": "A-0203",
+      "figure": "TSLP 원고 Figure 1A"
+    },
+    "flow-gating 3f9a1c2": {
+      "file": "pipelines/flow_gating_3f9a1c2.py",
+      "dataset": "skin-flow",
+      "title": "CD45+ 중 CD4+ T 세포 비율과 세 군 비교",
+      "result": "A-0615",
+      "figure": "TSLP 원고 Figure 2B"
+    }
+  }
+}

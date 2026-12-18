@@ -1,0 +1,1350 @@
+{
+ "building": {
+  "w": 38.4,
+  "h": 27.6
+ },
+ "cell": 1.2,
+ "rooms": [
+  {
+   "name": "세포배양실",
+   "code": "B112",
+   "x": 0,
+   "y": 0,
+   "w": 7.2,
+   "h": 7.2,
+   "door": {
+    "wall": "bottom",
+    "at": 5.6
+   }
+  },
+  {
+   "name": "분자실험실",
+   "code": "B210",
+   "x": 7.2,
+   "y": 0,
+   "w": 9.6,
+   "h": 7.2,
+   "door": {
+    "wall": "bottom",
+    "at": 8
+   }
+  },
+  {
+   "name": "유세포분석실",
+   "code": "B204",
+   "x": 16.8,
+   "y": 0,
+   "w": 7.2,
+   "h": 7.2,
+   "door": {
+    "wall": "bottom",
+    "at": 0.6
+   }
+  },
+  {
+   "name": "조직실",
+   "code": "B108",
+   "x": 24,
+   "y": 0,
+   "w": 6,
+   "h": 7.2,
+   "door": {
+    "wall": "bottom",
+    "at": 4.6
+   }
+  },
+  {
+   "name": "동물실험실",
+   "code": "B012",
+   "x": 30,
+   "y": 0,
+   "w": 8.4,
+   "h": 7.2,
+   "door": {
+    "wall": "bottom",
+    "at": 7
+   }
+  },
+  {
+   "name": "시료보관실",
+   "code": "B110",
+   "x": 2.4,
+   "y": 9.6,
+   "w": 6,
+   "h": 8.4,
+   "door": {
+    "wall": "bottom",
+    "at": 4.7
+   }
+  },
+  {
+   "name": "영상실",
+   "code": "B106",
+   "x": 8.4,
+   "y": 9.6,
+   "w": 7.2,
+   "h": 8.4,
+   "door": {
+    "wall": "bottom",
+    "at": 5.8
+   }
+  },
+  {
+   "name": "공동기기실",
+   "code": "",
+   "x": 15.6,
+   "y": 9.6,
+   "w": 8.4,
+   "h": 8.4,
+   "door": {
+    "wall": "bottom",
+    "at": 6.2
+   }
+  },
+  {
+   "name": "",
+   "code": "B209",
+   "x": 24,
+   "y": 9.6,
+   "w": 3.6,
+   "h": 8.4,
+   "door": {
+    "wall": "bottom",
+    "at": 2.5
+   }
+  },
+  {
+   "name": "유전체 핵심시설",
+   "code": "",
+   "x": 27.6,
+   "y": 9.6,
+   "w": 3.6,
+   "h": 8.4,
+   "door": {
+    "wall": "bottom",
+    "at": 0.3
+   }
+  },
+  {
+   "name": "서버실",
+   "code": "B301",
+   "x": 31.2,
+   "y": 9.6,
+   "w": 4.8,
+   "h": 8.4,
+   "door": {
+    "wall": "bottom",
+    "at": 3.6
+   }
+  },
+  {
+   "name": "행동분석실",
+   "code": "B014",
+   "x": 0,
+   "y": 20.4,
+   "w": 4.8,
+   "h": 7.2,
+   "door": {
+    "wall": "top",
+    "at": 2.55
+   }
+  },
+  {
+   "name": "세미나실",
+   "code": "B304",
+   "x": 4.8,
+   "y": 20.4,
+   "w": 7.2,
+   "h": 7.2,
+   "door": {
+    "wall": "top",
+    "at": 6.15
+   }
+  },
+  {
+   "name": "연구원실",
+   "code": "B305",
+   "x": 12,
+   "y": 20.4,
+   "w": 14.4,
+   "h": 7.2,
+   "door": {
+    "wall": "top",
+    "at": 12.15
+   },
+   "label": [
+    12.6,
+    4.1
+   ]
+  },
+  {
+   "name": "교수실",
+   "code": "B303",
+   "x": 26.4,
+   "y": 20.4,
+   "w": 6,
+   "h": 7.2,
+   "door": {
+    "wall": "top",
+    "at": 2.55
+   }
+  },
+  {
+   "name": "행정실",
+   "code": "B302",
+   "x": 32.4,
+   "y": 20.4,
+   "w": 6,
+   "h": 7.2,
+   "door": {
+    "wall": "top",
+    "at": 2.55
+   }
+  }
+ ],
+ "symbols": [
+  {
+   "label": "BSC",
+   "category": "equipment",
+   "x": 0.10999999999999999,
+   "y": 0.16,
+   "w": 0.98,
+   "h": 0.74,
+   "room": "세포배양실"
+  },
+  {
+   "label": "CO2 INC",
+   "category": "equipment",
+   "x": 1.35,
+   "y": 0.16,
+   "w": 0.8999999999999999,
+   "h": 0.82,
+   "room": "세포배양실"
+  },
+  {
+   "label": "냉장고",
+   "category": "furniture",
+   "furniture": "fridge",
+   "x": 2.5999999999999996,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.75,
+   "room": "세포배양실"
+  },
+  {
+   "label": "싱크",
+   "category": "furniture",
+   "furniture": "sink",
+   "x": 3.8,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.6,
+   "room": "세포배양실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 4.8999999999999995,
+   "y": 0.14,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "세포배양실"
+  },
+  {
+   "label": "Countess 3",
+   "category": "equipment",
+   "x": 2.55,
+   "y": 2.61,
+   "w": 0.8999999999999999,
+   "h": 0.7799999999999999,
+   "room": "세포배양실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 6.125,
+   "y": 2.775,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "세포배양실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 0.09999999999999987,
+   "y": 5.05,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "세포배양실"
+  },
+  {
+   "label": "10x Chromium",
+   "category": "equipment",
+   "x": 7.33,
+   "y": 0.16,
+   "w": 0.94,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "QuantStudio 5",
+   "category": "equipment",
+   "x": 8.51,
+   "y": 0.16,
+   "w": 0.98,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "Synergy H1",
+   "category": "equipment",
+   "x": 9.709999999999999,
+   "y": 0.16,
+   "w": 0.98,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "Luminex 200",
+   "category": "equipment",
+   "x": 10.97,
+   "y": 0.16,
+   "w": 0.86,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "냉장고",
+   "category": "furniture",
+   "furniture": "fridge",
+   "x": 12.2,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.75,
+   "room": "분자실험실"
+  },
+  {
+   "label": "싱크",
+   "category": "furniture",
+   "furniture": "sink",
+   "x": 13.399999999999999,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.6,
+   "room": "분자실험실"
+  },
+  {
+   "label": "흄후드",
+   "category": "furniture",
+   "furniture": "hood",
+   "x": 14.549999999999999,
+   "y": 0.14,
+   "w": 2.1,
+   "h": 0.85,
+   "room": "분자실험실"
+  },
+  {
+   "label": "T100",
+   "category": "equipment",
+   "x": 7.3500000000000005,
+   "y": 2.65,
+   "w": 0.8999999999999999,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "TapeStation",
+   "category": "equipment",
+   "x": 8.51,
+   "y": 2.71,
+   "w": 0.98,
+   "h": 0.58,
+   "room": "분자실험실"
+  },
+  {
+   "label": "NanoDrop",
+   "category": "equipment",
+   "x": 9.75,
+   "y": 2.71,
+   "w": 0.8999999999999999,
+   "h": 0.58,
+   "room": "분자실험실"
+  },
+  {
+   "label": "ChemiDoc",
+   "category": "equipment",
+   "x": 10.91,
+   "y": 2.65,
+   "w": 0.98,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "Centrifuge",
+   "category": "equipment",
+   "x": 13.309999999999999,
+   "y": 2.61,
+   "w": 0.98,
+   "h": 0.7799999999999999,
+   "room": "분자실험실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 7.3,
+   "y": 5.05,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 13.299999999999999,
+   "y": 5.05,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "분자실험실"
+  },
+  {
+   "label": "Aurora",
+   "category": "equipment",
+   "x": 16.990000000000002,
+   "y": 0.16,
+   "w": 0.82,
+   "h": 0.7,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "FACS",
+   "category": "equipment",
+   "x": 18.13,
+   "y": 0.16,
+   "w": 0.94,
+   "h": 0.62,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "FACS",
+   "category": "equipment",
+   "x": 19.31,
+   "y": 0.16,
+   "w": 0.98,
+   "h": 0.62,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "냉장고",
+   "category": "furniture",
+   "furniture": "fridge",
+   "x": 20.599999999999998,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.75,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "싱크",
+   "category": "furniture",
+   "furniture": "sink",
+   "x": 21.8,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.6,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 22.925,
+   "y": 0.14,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 19.3,
+   "y": 2.65,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 21.8,
+   "y": 3.8,
+   "w": 2,
+   "h": 0.8,
+   "room": "유세포분석실"
+  },
+  {
+   "label": "흄후드",
+   "category": "furniture",
+   "furniture": "hood",
+   "x": 24.15,
+   "y": 0.14,
+   "w": 2.1,
+   "h": 0.85,
+   "room": "조직실"
+  },
+  {
+   "label": "CM1950",
+   "category": "equipment",
+   "x": 26.57,
+   "y": 0.16,
+   "w": 0.86,
+   "h": 0.7799999999999999,
+   "room": "조직실"
+  },
+  {
+   "label": "RM2255",
+   "category": "equipment",
+   "x": 27.790000000000003,
+   "y": 0.16,
+   "w": 0.82,
+   "h": 0.6599999999999999,
+   "room": "조직실"
+  },
+  {
+   "label": "싱크",
+   "category": "furniture",
+   "furniture": "sink",
+   "x": 29,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.6,
+   "room": "조직실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 24.1,
+   "y": 2.65,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "조직실"
+  },
+  {
+   "label": "M205 FA",
+   "category": "equipment",
+   "x": 27.770000000000003,
+   "y": 2.71,
+   "w": 0.86,
+   "h": 0.58,
+   "room": "조직실"
+  },
+  {
+   "label": "케이지 랙",
+   "category": "furniture",
+   "furniture": "cage",
+   "x": 30.1,
+   "y": 0.14,
+   "w": 2.2,
+   "h": 0.72,
+   "room": "동물실험실"
+  },
+  {
+   "label": "케이지 랙",
+   "category": "furniture",
+   "furniture": "cage",
+   "x": 32.5,
+   "y": 0.14,
+   "w": 2.2,
+   "h": 0.72,
+   "room": "동물실험실"
+  },
+  {
+   "label": "싱크",
+   "category": "furniture",
+   "furniture": "sink",
+   "x": 36.2,
+   "y": 0.14,
+   "w": 0.8,
+   "h": 0.6,
+   "room": "동물실험실"
+  },
+  {
+   "label": "UV 801",
+   "category": "equipment",
+   "x": 37.330000000000005,
+   "y": 0.16,
+   "w": 0.94,
+   "h": 0.6599999999999999,
+   "room": "동물실험실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 30.1,
+   "y": 2.65,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "동물실험실"
+  },
+  {
+   "label": "Tewameter",
+   "category": "equipment",
+   "x": 33.79,
+   "y": 2.65,
+   "w": 0.82,
+   "h": 0.7,
+   "room": "동물실험실"
+  },
+  {
+   "label": "Mitutoyo",
+   "category": "equipment",
+   "x": 34.91,
+   "y": 2.61,
+   "w": 0.98,
+   "h": 0.7799999999999999,
+   "room": "동물실험실"
+  },
+  {
+   "label": "시약장",
+   "category": "furniture",
+   "furniture": "cabinet",
+   "x": 2.525,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.6,
+   "room": "시료보관실"
+  },
+  {
+   "label": "시약장",
+   "category": "furniture",
+   "furniture": "cabinet",
+   "x": 3.7249999999999996,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.6,
+   "room": "시료보관실"
+  },
+  {
+   "label": "시약장",
+   "category": "furniture",
+   "furniture": "cabinet",
+   "x": 4.925,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.6,
+   "room": "시료보관실"
+  },
+  {
+   "label": "시약장",
+   "category": "furniture",
+   "furniture": "cabinet",
+   "x": 6.125,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.6,
+   "room": "시료보관실"
+  },
+  {
+   "label": "시약장",
+   "category": "furniture",
+   "furniture": "cabinet",
+   "x": 7.324999999999999,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.6,
+   "room": "시료보관실"
+  },
+  {
+   "label": "-80",
+   "category": "equipment",
+   "x": 2.51,
+   "y": 12.25,
+   "w": 0.98,
+   "h": 0.7,
+   "room": "시료보관실"
+  },
+  {
+   "label": "-80",
+   "category": "equipment",
+   "x": 3.7899999999999996,
+   "y": 12.19,
+   "w": 0.82,
+   "h": 0.82,
+   "room": "시료보관실"
+  },
+  {
+   "label": "LN2",
+   "category": "furniture",
+   "furniture": "ln2",
+   "x": 5.05,
+   "y": 12.25,
+   "w": 0.7,
+   "h": 0.7,
+   "room": "시료보관실"
+  },
+  {
+   "label": "냉장고",
+   "category": "furniture",
+   "furniture": "fridge",
+   "x": 6.2,
+   "y": 12.225,
+   "w": 0.8,
+   "h": 0.75,
+   "room": "시료보관실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 7.324999999999999,
+   "y": 12.375,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "시료보관실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 7.324999999999999,
+   "y": 14.774999999999999,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "시료보관실"
+  },
+  {
+   "label": "SP8",
+   "category": "equipment",
+   "x": 8.55,
+   "y": 9.76,
+   "w": 0.8999999999999999,
+   "h": 0.7799999999999999,
+   "room": "영상실"
+  },
+  {
+   "label": "LSM 980",
+   "category": "equipment",
+   "x": 9.75,
+   "y": 9.76,
+   "w": 0.8999999999999999,
+   "h": 0.58,
+   "room": "영상실"
+  },
+  {
+   "label": "Axioscan 7",
+   "category": "equipment",
+   "x": 10.950000000000001,
+   "y": 9.76,
+   "w": 0.8999999999999999,
+   "h": 0.62,
+   "room": "영상실"
+  },
+  {
+   "label": "THUNDER",
+   "category": "equipment",
+   "x": 12.13,
+   "y": 9.76,
+   "w": 0.94,
+   "h": 0.6599999999999999,
+   "room": "영상실"
+  },
+  {
+   "label": "BZ-X810",
+   "category": "equipment",
+   "x": 13.389999999999999,
+   "y": 9.76,
+   "w": 0.82,
+   "h": 0.74,
+   "room": "영상실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 14.525,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "영상실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 8.6,
+   "y": 13.399999999999999,
+   "w": 2,
+   "h": 0.8,
+   "room": "영상실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 12.2,
+   "y": 13.399999999999999,
+   "w": 2,
+   "h": 0.8,
+   "room": "영상실"
+  },
+  {
+   "label": "Xenium",
+   "category": "equipment",
+   "x": 15.73,
+   "y": 9.76,
+   "w": 0.94,
+   "h": 0.7,
+   "room": "공동기기실"
+  },
+  {
+   "label": "PhenoCycler",
+   "category": "equipment",
+   "x": 16.91,
+   "y": 9.76,
+   "w": 0.98,
+   "h": 0.62,
+   "room": "공동기기실"
+  },
+  {
+   "label": "Olink Q100",
+   "category": "equipment",
+   "x": 18.19,
+   "y": 9.76,
+   "w": 0.82,
+   "h": 0.82,
+   "room": "공동기기실"
+  },
+  {
+   "label": "냉장고",
+   "category": "furniture",
+   "furniture": "fridge",
+   "x": 19.4,
+   "y": 9.74,
+   "w": 0.8,
+   "h": 0.75,
+   "room": "공동기기실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 21.700000000000003,
+   "y": 9.74,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "공동기기실"
+  },
+  {
+   "label": "FVMPE-RS",
+   "category": "equipment",
+   "x": 15.77,
+   "y": 12.25,
+   "w": 0.86,
+   "h": 0.7,
+   "room": "공동기기실"
+  },
+  {
+   "label": "Lightsheet 7",
+   "category": "equipment",
+   "x": 16.93,
+   "y": 12.31,
+   "w": 0.94,
+   "h": 0.58,
+   "room": "공동기기실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 20.599999999999998,
+   "y": 13.399999999999999,
+   "w": 2,
+   "h": 0.8,
+   "room": "공동기기실"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 24.1,
+   "y": 9.74,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "B209"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 26.525,
+   "y": 9.74,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "B209"
+  },
+  {
+   "label": "싱크",
+   "category": "furniture",
+   "furniture": "sink",
+   "x": 26.599999999999998,
+   "y": 12.3,
+   "w": 0.8,
+   "h": 0.6,
+   "room": "B209"
+  },
+  {
+   "label": "NovaSeq X",
+   "category": "equipment",
+   "x": 28.970000000000002,
+   "y": 9.76,
+   "w": 0.86,
+   "h": 0.7,
+   "room": "유전체 핵심시설"
+  },
+  {
+   "label": "냉장고",
+   "category": "furniture",
+   "furniture": "fridge",
+   "x": 30.2,
+   "y": 9.74,
+   "w": 0.8,
+   "h": 0.75,
+   "room": "유전체 핵심시설"
+  },
+  {
+   "label": "실험대",
+   "category": "furniture",
+   "furniture": "bench",
+   "x": 27.700000000000003,
+   "y": 12.25,
+   "w": 2.2,
+   "h": 0.7,
+   "room": "유전체 핵심시설"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 27.8,
+   "y": 14.599999999999998,
+   "w": 2,
+   "h": 0.8,
+   "room": "유전체 핵심시설"
+  },
+  {
+   "label": "cpu01",
+   "category": "equipment",
+   "x": 31.349999999999998,
+   "y": 9.76,
+   "w": 0.8999999999999999,
+   "h": 0.7,
+   "room": "서버실"
+  },
+  {
+   "label": "cpu02",
+   "category": "equipment",
+   "x": 32.51,
+   "y": 9.76,
+   "w": 0.98,
+   "h": 0.7,
+   "room": "서버실"
+  },
+  {
+   "label": "gpu01",
+   "category": "equipment",
+   "x": 33.730000000000004,
+   "y": 9.76,
+   "w": 0.94,
+   "h": 0.7,
+   "room": "서버실"
+  },
+  {
+   "label": "gpu02",
+   "category": "equipment",
+   "x": 34.989999999999995,
+   "y": 9.76,
+   "w": 0.82,
+   "h": 0.7,
+   "room": "서버실"
+  },
+  {
+   "label": "nas01",
+   "category": "equipment",
+   "x": 31.37,
+   "y": 12.19,
+   "w": 0.86,
+   "h": 0.82,
+   "room": "서버실"
+  },
+  {
+   "label": "login01",
+   "category": "equipment",
+   "x": 32.51,
+   "y": 12.25,
+   "w": 0.98,
+   "h": 0.7,
+   "room": "서버실"
+  },
+  {
+   "label": "svc01",
+   "category": "equipment",
+   "x": 33.75,
+   "y": 12.19,
+   "w": 0.8999999999999999,
+   "h": 0.82,
+   "room": "서버실"
+  },
+  {
+   "label": "DGX",
+   "category": "equipment",
+   "x": 34.989999999999995,
+   "y": 12.23,
+   "w": 0.82,
+   "h": 0.74,
+   "room": "서버실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 34.925,
+   "y": 14.774999999999999,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "서버실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 0.19999999999999996,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "행동분석실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 3.7249999999999996,
+   "y": 20.54,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "행동분석실"
+  },
+  {
+   "label": "BH-2",
+   "category": "equipment",
+   "x": 2.51,
+   "y": 23.089999999999996,
+   "w": 0.98,
+   "h": 0.62,
+   "room": "행동분석실"
+  },
+  {
+   "label": "화이트보드",
+   "category": "furniture",
+   "furniture": "board",
+   "x": 7.3999999999999995,
+   "y": 20.479999999999997,
+   "w": 2,
+   "h": 0.14,
+   "room": "세미나실"
+  },
+  {
+   "label": "테이블",
+   "category": "furniture",
+   "furniture": "table",
+   "x": 5,
+   "y": 23.099999999999998,
+   "w": 2,
+   "h": 1.8,
+   "room": "세미나실"
+  },
+  {
+   "label": "테이블",
+   "category": "furniture",
+   "furniture": "table",
+   "x": 9.799999999999999,
+   "y": 23.099999999999998,
+   "w": 2,
+   "h": 1.8,
+   "room": "세미나실"
+  },
+  {
+   "label": "화이트보드",
+   "category": "furniture",
+   "furniture": "board",
+   "x": 12.2,
+   "y": 20.479999999999997,
+   "w": 2,
+   "h": 0.14,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 14.6,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 17,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 19.4,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 21.8,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 12.2,
+   "y": 22.999999999999996,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 14.6,
+   "y": 22.999999999999996,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 17,
+   "y": 22.999999999999996,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 19.4,
+   "y": 22.999999999999996,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 21.8,
+   "y": 22.999999999999996,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 12.2,
+   "y": 25.4,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 14.6,
+   "y": 25.4,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 17,
+   "y": 25.4,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 19.4,
+   "y": 25.4,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 21.8,
+   "y": 25.4,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 24.2,
+   "y": 25.4,
+   "w": 2,
+   "h": 0.8,
+   "room": "연구원실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 26.599999999999998,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "교수실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 30.125,
+   "y": 20.54,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "교수실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 31.325,
+   "y": 20.54,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "교수실"
+  },
+  {
+   "label": "테이블",
+   "category": "furniture",
+   "furniture": "table",
+   "x": 28.999999999999996,
+   "y": 23.099999999999998,
+   "w": 2,
+   "h": 1.8,
+   "room": "교수실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 32.6,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "행정실"
+  },
+  {
+   "label": "책상",
+   "category": "furniture",
+   "furniture": "desk",
+   "x": 36.2,
+   "y": 20.54,
+   "w": 2,
+   "h": 0.8,
+   "room": "행정실"
+  },
+  {
+   "label": "시약장",
+   "category": "furniture",
+   "furniture": "cabinet",
+   "x": 32.525,
+   "y": 23.099999999999998,
+   "w": 0.95,
+   "h": 0.6,
+   "room": "행정실"
+  },
+  {
+   "label": "선반",
+   "category": "furniture",
+   "furniture": "shelf",
+   "x": 33.725,
+   "y": 23.174999999999997,
+   "w": 0.95,
+   "h": 0.45,
+   "room": "행정실"
+  }
+ ],
+ "corridors": [
+  {
+   "x": 0,
+   "y": 7.2,
+   "w": 38.4,
+   "h": 2.4
+  },
+  {
+   "x": 0,
+   "y": 18,
+   "w": 38.4,
+   "h": 2.4
+  },
+  {
+   "x": 0,
+   "y": 9.6,
+   "w": 2.4,
+   "h": 8.4
+  },
+  {
+   "x": 36,
+   "y": 9.6,
+   "w": 2.4,
+   "h": 8.4
+  }
+ ]
+}

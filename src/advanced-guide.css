@@ -1,0 +1,39 @@
+/* 심화 가이드(src/AdvancedGuide.tsx): 초보자 미션과 별개로 전체 기능을 탐색하는 접이식 패널. 강조 색 띠 없이 옅은 바탕과 알약으로만 구분합니다. */
+.adv { position: fixed; left: 18px; bottom: 18px; z-index: 44; width: min(376px, calc(100vw - 24px)); max-height: min(620px, calc(100dvh - 88px)); display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 10px; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); }
+.adv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.adv-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.adv-title b { font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adv-tag { flex: none; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.adv-head-r { display: flex; align-items: center; gap: 4px; flex: none; }
+.adv-prog { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.adv-ic { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; }
+.adv-ic:hover { background: var(--raised); color: var(--ink); }
+.adv-sub { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+.adv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.adv-list li { border-radius: 12px; border: 1px solid var(--line); background: var(--paper); transition: background-color .15s var(--ease), border-color .15s; }
+.adv-list li.is-on { background: var(--raised); border-color: var(--line-strong); }
+.adv-list li.is-done { background: color-mix(in srgb, var(--good) 7%, var(--card)); }
+.adv-row { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 10px 11px; border: 0; background: none; text-align: left; }
+.adv-num { flex: none; width: 22px; height: 22px; margin-top: 1px; display: grid; place-items: center; border-radius: 999px; background: var(--raised); color: var(--ink2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.adv-list li.is-on .adv-num { background: var(--accent); color: #fff; }
+.adv-list li.is-done .adv-num { background: var(--good); color: #fff; }
+.adv-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.adv-txt b { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+.adv-txt small { font-size: 12px; line-height: 1.45; color: var(--ink2); }
+.adv-act { display: grid; gap: 8px; padding: 0 11px 11px 43px; }
+.adv-tip { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.adv-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.adv-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.adv-all { font-size: 12px; font-weight: 600; color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); padding: 2px 8px; border-radius: 999px; }
+
+.adv-pill { position: fixed; left: 18px; bottom: 18px; z-index: 44; display: inline-flex; align-items: center; border-radius: 999px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: var(--shadow-pop); overflow: hidden; }
+.adv-pill-open { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px 8px 13px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--ink); }
+.adv-pill-open em { font-style: normal; font-size: 12px; color: var(--accent); background: var(--accent-soft); padding: 1px 7px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.adv-pill-x { width: 32px; height: 34px; display: grid; place-items: center; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font-size: 15px; }
+.adv-pill-x:hover, .adv-pill-open:hover { background: var(--raised); }
+
+@media (max-width: 759px) {
+  .adv { left: 10px; right: 10px; width: auto; bottom: calc(var(--mtab-h) + 10px); max-height: calc(100dvh - var(--top-h) - var(--mtab-h) - 24px); }
+  .adv-pill { left: 12px; bottom: calc(var(--mtab-h) + 10px); }
+}

@@ -1,0 +1,8 @@
+__pycache__
+audit
+*.pyc
+test_*.py
+claude-mcp.json
+mcp_server.py
+README.md
+make_demo_data.py

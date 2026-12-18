@@ -1,0 +1,36 @@
+/* 빈 연구실에서 시작(0.18.0): 고르는 화면의 안내, 연구실 만들기, 단계 카드, 빈 연구실의 첫 화면.
+   끝난 것과 지금 단계는 아이콘 · 글자 · 옅은 바탕으로만 구분합니다(옆이나 위에 색 띠를 넣지 않습니다). */
+.pick-or { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: min(760px, 100%); margin: 26px auto 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-align: left; }
+.pick-or > div { display: grid; gap: 4px; } .pick-or b { font-size: 16px; font-weight: 600; } .pick-or > div span { font-size: 14px; color: var(--ink2); line-height: 1.5; } .pick-or .inline { flex: none; justify-content: flex-end; }
+@media (max-width: 720px) { .pick-or { flex-direction: column; align-items: stretch; } .pick-or .inline { justify-content: flex-start; } }
+
+.start-form { width: min(520px, 100%); margin: 22px auto 0; display: grid; gap: 16px; text-align: left; } .start-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .stp-list, .stp, .stp-sheet { grid-template-columns: minmax(0, 1fr); } .stp-list li, .stp-say { min-width: 0; } .dock .card.c.setup { padding: 14px; }
+.stp-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .stp-bar b { font-size: 15px; font-weight: 600; }
+.stp-dots { display: flex; gap: 4px; } .stp-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface-3); } .stp-dots i.done { background: var(--good); } .stp-dots i.now { background: var(--accent); }
+.stp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bx .stp-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 6px; border-radius: 10px; font-size: 14.5px; } .stp-row:not(:disabled):hover { background: var(--raised); } .stp-row:disabled { cursor: default; }
+.stp-row i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12.5px; font-weight: 600; background: var(--surface-3); color: var(--ink2); }
+.stp-row span { flex: 1; min-width: 0; } .stp-row em { font-style: normal; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stp-list li.done .stp-row i { background: color-mix(in srgb, var(--good) 16%, var(--card)); color: var(--good); } .stp-list li.done .stp-row span { color: var(--muted); }
+.stp-list li.on .stp-row { font-weight: 600; } .stp-list li.on .stp-row i { background: var(--accent); color: #fff; }
+.stp { display: grid; gap: 10px; } .stp-list .stp { margin: 4px 0 10px; padding: 14px; border-radius: 14px; background: var(--page); }
+.stp-head { display: flex; align-items: center; gap: 11px; } .stp-ic { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.stp-head > span:last-child { display: grid; gap: 1px; min-width: 0; } .stp-head b { font-size: 15.5px; font-weight: 600; } .stp-head small { font-size: 13px; color: var(--muted); }
+.stp-meta { font-size: 13px; color: var(--muted); }
+.stp-why { margin: 0; font-size: 14.5px; line-height: 1.55; } .stp-prep { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink2); } .stp-prep span { margin-right: 8px; color: var(--muted); }
+.stp-after { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); } .stp .fine { margin: 0; text-align: left; }
+.stp-fix { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 11px; background: color-mix(in srgb, var(--warn) 10%, var(--card)); font-size: 13.5px; line-height: 1.45; } .stp-fix span { flex: 1; min-width: 0; }
+.bx .stp-see { display: inline-flex; align-items: center; gap: 5px; height: 30px; font-size: 13.5px; color: var(--accent); font-weight: 500; } .stp-say.open .stp-see svg { transform: rotate(180deg); }
+.stp-say pre { margin: 4px 0 0; padding: 11px 13px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font: inherit; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto; }
+.stp-sheet p { margin: 4px 0 6px; font-size: 13.5px; } .sheet-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } .stp-sheet table { border-collapse: collapse; font-size: 13px; white-space: nowrap; } .stp-sheet th, .stp-sheet td { padding: 7px 11px; text-align: left; } .stp-sheet th { font-weight: 500; color: var(--muted); background: var(--raised); } .stp-sheet tr + tr td { border-top: 1px solid var(--line); }
+.stp-go { display: flex; flex-wrap: wrap; gap: 7px; } .stp-done { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--good); font-size: 14px; } .bx .stp-all { justify-self: start; }
+.chip.doubt { background: color-mix(in srgb, var(--warn) 12%, var(--card)); } .chip.doubt em { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--warn); margin-left: 4px; }
+
+.welcome { max-width: 760px; margin: 4vh auto 0; display: grid; justify-items: center; gap: 10px; text-align: center; container-type: inline-size; } .welcome h1 { margin: 8px 0 0; } .welcome > p { margin: 0 0 14px; color: var(--ink2); line-height: 1.55; max-width: 52ch; }
+.welcome-steps { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; text-align: left; } @container (max-width: 520px) { .welcome-steps { grid-template-columns: minmax(0, 1fr); } }
+.welcome-steps > span { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 14.5px; color: var(--ink2); } .welcome-steps b { flex: 1; min-width: 0; font-weight: 500; } .welcome-steps small { color: var(--muted); } .welcome-steps .now { background: var(--accent-soft); color: var(--ink); } .welcome-steps .now b { font-weight: 600; } .welcome-steps .now > svg:first-child { color: var(--accent); } .welcome-steps .done { color: var(--muted); } .welcome-steps .done svg { color: var(--good); }
+.welcome-go { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.dk-room-in { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stp-why, .stp-prep, .stp-after, .stp .fine, .stp-fix span, .welcome > p, .pick-or span, .start .sub { word-break: keep-all; overflow-wrap: anywhere; }

@@ -1,0 +1,434 @@
+/* 연구실 화면(0.17.0). 한 층 건물을 등각으로 그리고, 장비 · 가구도 같은 투영의 SVG 도형으로 세웁니다(src/lab/).
+   색은 앱의 변수(--card · --ink · --line · --accent …)를 쓰고, 판에만 있는 색(바닥 · 재질 · 그늘)은 여기의 --lab-* 변수로 둡니다.
+   어둡게(:root[data-theme="dark"])에서는 아래쪽에서 --lab-* 값만 바꿉니다. 면의 명암은 같은 재질 색에 그늘색을 섞어 만듭니다. */
+section.lab {
+  color: var(--ink);
+  --lab-bg-1: #f6f8fb; --lab-bg-2: #e8edf4; --lab-shade: #1b2433; --lab-ground: rgba(28, 44, 72, .26);
+  --lab-hall: #f7f8fa; --lab-slab: #dfe5ed; --lab-cap: #cdd5df; --lab-grid: rgba(31, 79, 160, .16);
+  --lab-ok: #2f9e6b; --lab-busy: #2f6fd6; --lab-warn: #d9920a; --lab-bad: #d23b2c; --lab-hot: #2f6fd6;
+  --m-appl: #f8f9fb; --m-dark: #3a4351; --m-steel: #b8c0cb; --m-case: #e7ebf1; --m-top: #97a2b1; --m-wood: #e4d1b1; --m-gold: #d8b35a;
+  --m-fabric: #7d8ba3; --m-wall: #fbfcfd; --m-screen: #2b3341; --m-cage: #c9d0da; --m-paper: #e6d8bf; --m-board: #ffffff; --m-glass: #7fa6e3;
+  --pin-bg: rgba(255, 255, 255, .95); --pin-line: rgba(17, 24, 39, .1);
+}
+:root[data-theme="dark"] section.lab {
+  --lab-bg-1: #161c24; --lab-bg-2: #0e1319; --lab-shade: #000; --lab-ground: rgba(0, 0, 0, .55);
+  --lab-hall: #1b222b; --lab-slab: #252d38; --lab-cap: #3b4552; --lab-grid: rgba(120, 160, 230, .16);
+  --lab-ok: #3fbf86; --lab-busy: #5b93f0; --lab-warn: #f0a92a; --lab-bad: #f0604f; --lab-hot: #5b93f0;
+  --m-appl: #c5ccd6; --m-dark: #1c222b; --m-steel: #6d7887; --m-case: #3a4350; --m-top: #262d37; --m-wood: #8b7657; --m-gold: #b8913d;
+  --m-fabric: #4f5d75; --m-wall: #303845; --m-screen: #10151c; --m-cage: #4a5462; --m-paper: #8a7c63; --m-board: #d6dbe3; --m-glass: #5b86d0;
+  --pin-bg: rgba(30, 37, 47, .94); --pin-line: rgba(255, 255, 255, .1);
+}
+
+/* ── 머리: 제목과 지금의 수치 ── */
+.lab-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; min-height: 52px; }
+.lab-head h1 { margin: 0; flex: none; }
+.lab-kpis { display: flex; gap: 8px; margin-left: auto; min-width: 0; }
+.lab-kpi { display: grid; gap: 1px; padding: 8px 14px 9px; min-width: 96px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.lab-kpi b { font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.lab-kpi b small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+.lab-kpi span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.lab-kpi.hot { border-color: color-mix(in srgb, var(--lab-warn) 45%, transparent); background: color-mix(in srgb, var(--lab-warn) 10%, var(--card)); }
+.lab-kpi.hot b { color: var(--warn); }
+.lab-editing { margin: 0 0 0 auto; font-size: 14px; color: var(--accent); font-weight: 500; }
+
+/* ── 무대 ── */
+.lab-stage { position: relative; height: 620px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); user-select: none; -webkit-user-select: none;
+  background: radial-gradient(90% 80% at 50% 35%, var(--lab-bg-1), var(--lab-bg-2)); }
+.lab.is-editing .lab-stage { border-color: color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.lab-canvas { position: absolute; inset: 0; touch-action: none; cursor: grab; outline: none; overflow: hidden; }
+.lab-canvas:active { cursor: grabbing; }
+.lab-stage.has-tool .lab-canvas { cursor: copy; }
+.lab-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lab-world.glide { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.lab-svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.lab-ghosts { pointer-events: none; }
+.lab-empty { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; color: var(--muted); font-size: 15px; white-space: nowrap; }
+
+/* ── 건물: 땅 그림자 · 바닥판 · 복도 ── */
+.lab-ground { fill: var(--lab-ground); }
+.lab-slab > .t { fill: var(--lab-slab); }
+.lab-slab > .s, .lab-slab > .e { fill: color-mix(in srgb, var(--lab-slab) 78%, var(--lab-shade)); }
+.lab-hallfloor { fill: var(--lab-hall); stroke: color-mix(in srgb, var(--lab-shade) 10%, transparent); stroke-width: .06; }
+.lab-hallname { font-family: var(--sans); font-size: .9px; font-weight: 600; letter-spacing: .12px; fill: color-mix(in srgb, var(--ink) 30%, transparent); pointer-events: none; }
+.lab-entry rect { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
+.lab-entry text { font-family: var(--sans); font-size: 1.05px; font-weight: 600; fill: var(--accent); }
+.lab-grid { fill: none; stroke: var(--lab-grid); stroke-width: .05; pointer-events: none; }
+
+/* ── 방: 바닥 색은 종류(쓰임)를 은은하게 ── */
+.k-wet        { --fl: #e6effc; --tl: rgba(31, 79, 160, .1); --rim: rgba(31, 79, 160, .28); }
+.k-instrument { --fl: #eaeafb; --tl: rgba(80, 70, 160, .1); --rim: rgba(80, 70, 160, .28); }
+.k-storage    { --fl: #f1e9fa; --tl: rgba(120, 70, 160, .1); --rim: rgba(120, 70, 160, .28); }
+.k-office     { --fl: #f8f0e3; --tl: rgba(150, 100, 30, .12); --rim: rgba(150, 100, 30, .3); }
+.k-meeting    { --fl: #fbece5; --tl: rgba(170, 80, 50, .1); --rim: rgba(170, 80, 50, .28); }
+.k-server     { --fl: #e1e8f2; --tl: rgba(30, 50, 90, .14); --rim: rgba(30, 50, 90, .32); }
+.k-animal     { --fl: #fcf0da; --tl: rgba(160, 110, 20, .12); --rim: rgba(160, 110, 20, .3); }
+.k-core       { --fl: #e4eef6; --tl: rgba(40, 90, 140, .12); --rim: rgba(40, 90, 140, .3); }
+:root[data-theme="dark"] .lab .k-wet        { --fl: #1c2940; --tl: rgba(120, 160, 230, .1); --rim: rgba(120, 160, 230, .3); }
+:root[data-theme="dark"] .lab .k-instrument { --fl: #23243f; --tl: rgba(150, 140, 230, .1); --rim: rgba(150, 140, 230, .3); }
+:root[data-theme="dark"] .lab .k-storage    { --fl: #2a213a; --tl: rgba(190, 140, 230, .1); --rim: rgba(190, 140, 230, .3); }
+:root[data-theme="dark"] .lab .k-office     { --fl: #2d281f; --tl: rgba(220, 180, 110, .1); --rim: rgba(220, 180, 110, .28); }
+:root[data-theme="dark"] .lab .k-meeting    { --fl: #33251e; --tl: rgba(230, 150, 120, .1); --rim: rgba(230, 150, 120, .28); }
+:root[data-theme="dark"] .lab .k-server     { --fl: #19212c; --tl: rgba(140, 170, 210, .12); --rim: rgba(140, 170, 210, .3); }
+:root[data-theme="dark"] .lab .k-animal     { --fl: #302818; --tl: rgba(230, 190, 110, .1); --rim: rgba(230, 190, 110, .28); }
+:root[data-theme="dark"] .lab .k-core       { --fl: #1a2a33; --tl: rgba(120, 190, 220, .1); --rim: rgba(120, 190, 220, .28); }
+.lab-floor { fill: var(--fl); stroke: var(--rim); stroke-width: .08; cursor: pointer; transition: fill .2s; }
+.lab-floor.hov { fill: color-mix(in srgb, var(--fl) 82%, var(--accent)); }
+.lab-floor.sel { stroke: var(--accent); stroke-width: .32; fill: color-mix(in srgb, var(--fl) 80%, var(--accent)); }
+.lab.is-editing .lab-floor { cursor: move; }
+.lab-pat, .lab-restrict { pointer-events: none; }
+.lab-tile { fill: none; stroke: var(--tl); stroke-width: .05; } .lab-tile.strong { stroke-width: .07; }
+.lab-tiledot { fill: var(--tl); }
+.lab-plank { fill: none; stroke: var(--tl); stroke-width: .05; }
+.lab-hatchline { fill: var(--lab-warn); opacity: .14; }
+.lab-restrict { fill: none; stroke: color-mix(in srgb, var(--lab-bad) 60%, transparent); stroke-width: .14; stroke-dasharray: .9 .55; }
+.lab-thr { fill: var(--lab-cap); }
+.lab-swing { fill: color-mix(in srgb, var(--ink) 4%, transparent); stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: .05; stroke-dasharray: .3 .25; }
+.lab-room.is-moving { filter: drop-shadow(0 6px 6px rgba(17, 24, 39, .22)); }
+.lab-room.is-calm { opacity: .5; }
+.lab-room.is-hot .lab-floor { stroke: var(--lab-hot); stroke-width: .34; fill: color-mix(in srgb, var(--fl) 78%, var(--lab-hot)); }
+
+/* 바닥의 상태 자국과 고른 것 */
+.t-ok { --lc: var(--lab-ok); } .t-busy { --lc: var(--lab-busy); } .t-warn { --lc: var(--lab-warn); } .t-bad { --lc: var(--lab-bad); } .t-none { --lc: #9aa3b5; } .t-hot { --lc: var(--lab-hot); }
+.lab-halo { fill: color-mix(in srgb, var(--lc) 16%, transparent); stroke: color-mix(in srgb, var(--lc) 55%, transparent); stroke-width: .1; }
+.lab-halo.t-busy { fill: color-mix(in srgb, var(--lc) 10%, transparent); stroke: color-mix(in srgb, var(--lc) 35%, transparent); }
+.lab-halo.t-hot { fill: color-mix(in srgb, var(--lc) 18%, transparent); stroke: var(--lc); stroke-width: .2; stroke-dasharray: .5 .3; }
+.lab-fpsel { fill: none; stroke: var(--accent); stroke-width: .13; stroke-dasharray: .5 .35; }
+.lab-fpsel.on { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke-dasharray: none; stroke-width: .2; }
+.lab-shadow { fill: rgba(17, 24, 39, .2); }
+.lab-seltop { fill: none; stroke: var(--accent); stroke-width: .14; stroke-linejoin: round; }
+
+/* 표시등 */
+.lab-lamp .core { fill: var(--lc); }
+.lab-lamp .halo { fill: var(--lc); opacity: .28; }
+.lab-lamp.t-ok .halo { opacity: .14; }
+.lab-lamp.t-busy .halo { animation: lab-breathe 2.6s ease-in-out infinite; }
+.lab-lamp.t-warn .core, .lab-lamp.t-bad .core, .lab-lamp.t-warn .halo, .lab-lamp.t-bad .halo { animation: lab-blink 1.2s steps(2, jump-none) infinite; }
+@keyframes lab-breathe { 0%, 100% { opacity: .12; } 50% { opacity: .45; } }
+@keyframes lab-blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+/* ── 재질: 윗면은 재질 색, 남쪽 면 · 동쪽 면은 그늘을 섞습니다 ── */
+.lab-s > .t { fill: var(--m); }
+.lab-s > .s { fill: color-mix(in srgb, var(--m) 84%, var(--lab-shade)); }
+.lab-s > .e { fill: color-mix(in srgb, var(--m) 70%, var(--lab-shade)); }
+.lab-s > * { stroke: color-mix(in srgb, var(--m) 55%, var(--lab-shade)); stroke-width: .04; stroke-linejoin: round; }
+.m-appl { --m: var(--m-appl); } .m-dark { --m: var(--m-dark); } .m-steel { --m: var(--m-steel); } .m-case { --m: var(--m-case); } .m-top { --m: var(--m-top); }
+.m-wood { --m: var(--m-wood); } .m-gold { --m: var(--m-gold); } .m-fabric { --m: var(--m-fabric); } .m-wall { --m: var(--m-wall); } .m-screen { --m: var(--m-screen); }
+.m-cage { --m: var(--m-cage); } .m-paper { --m: var(--m-paper); } .m-board { --m: var(--m-board); } .m-accent { --m: var(--accent); }
+.m-wall > .t { fill: var(--lab-cap); }
+.m-glass > * { fill: var(--m-glass); fill-opacity: .16; stroke: color-mix(in srgb, var(--m-glass) 60%, transparent); stroke-width: .04; }
+.m-glass > .t { fill-opacity: .24; }
+.m-screen.on > .s, .m-screen.on > .e { fill: color-mix(in srgb, var(--lab-busy) 55%, var(--m-screen)); }
+.m-cage > * { fill-opacity: .6; }
+.lab-curtain > .s, .lab-curtain > .e { fill: color-mix(in srgb, var(--m) 90%, var(--lab-shade)); }
+.lab-bottle.c1, .lab-bottle.c1 > * { fill: #4f86e0; fill-opacity: .85; } .lab-bottle.c2, .lab-bottle.c2 > * { fill: #e0894f; fill-opacity: .85; }
+.lab-bottle.c3, .lab-bottle.c3 > * { fill: #4fb38a; fill-opacity: .85; } .lab-bottle.c4, .lab-bottle.c4 > * { fill: #b57be0; fill-opacity: .85; }
+
+/* 면 장식 */
+.lab-door { fill: none; stroke: color-mix(in srgb, var(--lab-shade) 28%, transparent); stroke-width: .05; }
+.lab-display { fill: color-mix(in srgb, #0d1420 82%, var(--lab-busy)); stroke: color-mix(in srgb, var(--lab-busy) 30%, transparent); stroke-width: .03; }
+.lab-handle, .lab-seam { fill: color-mix(in srgb, var(--lab-shade) 38%, transparent); }
+.lab-vent, .lab-slot { fill: color-mix(in srgb, var(--lab-shade) 45%, transparent); }
+.lab-grille { fill: none; stroke: color-mix(in srgb, var(--lab-shade) 28%, transparent); stroke-width: .05; stroke-dasharray: .16 .16; }
+.lab-glassface { fill: var(--m-glass); fill-opacity: .2; stroke: color-mix(in srgb, var(--m-glass) 55%, transparent); stroke-width: .05; }
+.lab-shelf { fill: color-mix(in srgb, var(--ink) 24%, transparent); }
+.lab-cap { fill: var(--lab-busy); opacity: .5; }
+.lab-window { fill: color-mix(in srgb, #0d1420 72%, var(--m-glass)); fill-opacity: .85; stroke: color-mix(in srgb, var(--m-glass) 30%, transparent); stroke-width: .03; }
+.lab-lid { fill: color-mix(in srgb, var(--lab-shade) 18%, transparent); stroke: color-mix(in srgb, var(--lab-shade) 36%, transparent); stroke-width: .05; }
+.lab-strip { fill: var(--accent); opacity: .8; }
+.lab-fold { fill: color-mix(in srgb, var(--ink) 14%, transparent); }
+.lab-unit { fill: rgba(255, 255, 255, .06); stroke: rgba(255, 255, 255, .1); stroke-width: .03; }
+.lab-led { fill: rgba(160, 170, 185, .35); } .lab-led.on { fill: var(--lab-ok); } .lab-led.on.gpu { fill: #59c3ff; }
+.lab-led.blink { animation: lab-blink .9s steps(2, jump-none) infinite; }
+.lab-cagecell { fill: color-mix(in srgb, var(--lab-ok) 38%, transparent); stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: .03; }
+.lab-cagecell.empty { fill: color-mix(in srgb, var(--ink) 4%, transparent); } .lab-cagecell.warn { fill: color-mix(in srgb, var(--lab-warn) 50%, transparent); }
+.lab-basin { fill: color-mix(in srgb, var(--m-steel) 70%, var(--lab-shade)); stroke: color-mix(in srgb, var(--lab-shade) 30%, transparent); stroke-width: .05; }
+.lab-uvglow { fill: #8a6cf0; fill-opacity: .55; stroke: #8a6cf0; stroke-width: .04; }
+.lab-ink.c1 { fill: #2f6fd6; } .lab-ink.c2 { fill: #d23b2c; }
+.lab-note { fill: #f5d76e; }
+
+/* 물체: 누를 수 있고, 마우스를 올리면 윗면이 밝아집니다 */
+.lab-thing { cursor: pointer; }
+.lab-thing.hov > .lab-s > .t, .lab-thing.sel > .lab-s > .t { fill: color-mix(in srgb, var(--m) 78%, var(--accent)); }
+.lab-thing.is-dim { opacity: .25; }
+.lab.is-editing .lab-thing { cursor: move; }
+
+/* 주석 */
+.lab-stem { stroke: color-mix(in srgb, var(--card) 85%, transparent); stroke-width: .14; stroke-linecap: round; }
+.lab-stem.busy { stroke: var(--lab-busy); }
+.lab-tether { fill: none; stroke: var(--lc, var(--accent)); stroke-width: .12; stroke-dasharray: .45 .35; opacity: .85; animation: lab-dash 1.2s linear infinite; }
+.lab-tdot { fill: var(--lc, var(--accent)); }
+@keyframes lab-dash { to { stroke-dashoffset: -1.6; } }
+
+/* 놓을 자리의 미리보기 */
+.lab-groom .f { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: .28; stroke-dasharray: .9 .6; stroke-linejoin: round; }
+.lab-groom .f.fresh { fill: color-mix(in srgb, var(--fl) 70%, transparent); }
+.lab-groom.no .f { fill: color-mix(in srgb, var(--lab-bad) 14%, transparent); stroke: var(--lab-bad); }
+.lab-gcell { fill: color-mix(in srgb, var(--accent) 22%, transparent); stroke: var(--accent); stroke-width: .18; stroke-linejoin: round; }
+.lab-gcell.no { fill: color-mix(in srgb, var(--lab-bad) 16%, transparent); stroke: var(--lab-bad); }
+.lab-gthing { opacity: .78; }
+.lab-gthing.no { opacity: .4; filter: grayscale(1); }
+
+/* ── 표식(HTML): 배율의 반대로 줄여 늘 같은 크기 ── */
+.lab-pins { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.lab-pinz { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.lab-pinz.is-tags { z-index: 97; } /* 0.24.0 뒤 고침 6: 방 이름표 · 확인할 것 숫자가 Bot 핀(90 · 96)에 가리지 않게 위에 둡니다. 고르거나 마우스를 올린 핀(190~)은 여전히 위. */
+.lab-pinz.is-top { z-index: 400; }
+.lab-pin { position: absolute; pointer-events: auto; transform-origin: 0 0; white-space: nowrap; padding: 0; border: 0; background: none; font-family: var(--sans); color: var(--ink); cursor: pointer; }
+.lab-pin.a-c { transform: scale(calc(1 / var(--k))) translate(-50%, -50%); }
+.lab-pin.a-b { transform: scale(calc(1 / var(--k))) translate(-50%, -100%); }
+.lab-pin.a-l { transform: scale(calc(1 / var(--k))) translate(0, -50%); }
+.lab-roomtag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px 0 5px; border-radius: 9px; font-size: 12.5px; background: var(--pin-bg); border: 1px solid var(--pin-line); box-shadow: 0 6px 14px -8px rgba(17, 24, 39, .35); }
+.lab-roomtag b { font-family: var(--mono); font-size: 10.5px; font-weight: 500; padding: 1px 5px; border-radius: 5px; background: var(--raised); color: var(--ink2); }
+.lab-roomtag span { font-weight: 600; letter-spacing: -.01em; }
+.lab-roomtag.is-mini { height: 22px; padding: 0 8px; font-size: 12px; gap: 4px; }
+.lab-roomtag em { font-style: normal; min-width: 17px; height: 17px; padding: 0 5px; border-radius: 9px; background: var(--lab-warn); color: #fff; font-size: 10.5px; font-weight: 600; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+.lab-roomtag.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.lab-roomtag:hover { border-color: var(--line-strong); }
+.lab.is-editing .lab-roomtag { cursor: move; }
+.lab-badge { font-style: normal; font-size: 10px; font-weight: 600; padding: 1px 5px; border-radius: 5px; }
+.lab-badge.warn { background: color-mix(in srgb, var(--lab-warn) 16%, transparent); color: var(--warn); } .lab-badge.bad { background: color-mix(in srgb, var(--lab-bad) 14%, transparent); color: var(--bad); }
+.lab-person .face { display: block; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; background: #e6edf9; box-shadow: 0 0 0 2px var(--card), 0 4px 8px rgba(17, 24, 39, .28); }
+.lab-person .face img { display: block; width: 100%; height: 100%; object-fit: cover; transform: translateY(6%) scale(1.08); pointer-events: none; }
+.lab-person.busy .face { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--lab-busy), 0 4px 8px rgba(17, 24, 39, .28); }
+.lab-person.on .face { box-shadow: 0 0 0 2px var(--card), 0 0 0 4.5px var(--accent), 0 6px 12px rgba(31, 79, 160, .35); }
+.lab.is-editing .lab-person { cursor: move; }
+.lab-ghostpin { pointer-events: none; opacity: .9; }
+.lab-ghostpin.no { opacity: .45; filter: grayscale(1); }
+.lab-side { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; line-height: 1.25; padding: 3px 8px; border-radius: 7px;
+  font-size: 12px; font-weight: 600; text-align: left; background: var(--pin-bg); border: 1px solid var(--pin-line); box-shadow: 0 6px 14px -8px rgba(17, 24, 39, .4); }
+.lab-side small { font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.lab-side.small { font-size: 11.5px; padding: 2px 8px; }
+.lab-bot .holo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; border: 1.5px dashed var(--lc); background: color-mix(in srgb, var(--lc) 14%, var(--card));
+  box-shadow: 0 0 12px -2px color-mix(in srgb, var(--lc) 55%, transparent); animation: lab-hover 4s ease-in-out infinite; }
+.lab-bot .holo img { display: block; width: 22px; height: 22px; object-fit: contain; }
+.lab-bot .lab-side { color: color-mix(in srgb, var(--lc) 75%, var(--ink)); border-color: color-mix(in srgb, var(--lc) 35%, var(--pin-line)); }
+.lab-bot.on .holo { border-style: solid; box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc) 25%, transparent); }
+@keyframes lab-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.lab-tag { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 4px 9px 5px; border-radius: 9px; font-size: 11.5px; font-weight: 600; line-height: 1.3;
+  background: var(--pin-bg); border: 1px solid color-mix(in srgb, var(--lc) 35%, var(--pin-line)); box-shadow: 0 8px 18px -10px rgba(17, 24, 39, .45); }
+.lab-tag::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 7px; height: 7px; transform: translateX(-50%) rotate(45deg); background: var(--pin-bg);
+  border-right: 1px solid color-mix(in srgb, var(--lc) 35%, var(--pin-line)); border-bottom: 1px solid color-mix(in srgb, var(--lc) 35%, var(--pin-line)); }
+.lab-tag .l1 { display: inline-flex; align-items: center; gap: 5px; }
+.lab-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lc); }
+.lab-tag .l2 { font-size: 10.5px; font-weight: 400; color: var(--muted); }
+.lab-tag.t-busy .l2 { color: var(--lab-busy); } .lab-tag.t-bad .l2 { color: var(--bad); } .lab-tag.t-warn .l2 { color: var(--warn); }
+.lab-tag.on { border-color: var(--accent); }
+.lab-grip { width: 16px; height: 16px; border-radius: 50%; background: var(--card); border: 3px solid var(--accent); box-shadow: 0 3px 8px rgba(17, 24, 39, .3); }
+.lab-grip.is-w { cursor: ew-resize; } .lab-grip.is-h { cursor: ns-resize; } .lab-grip.is-wh { cursor: nwse-resize; }
+.lab-stage.is-dragging .lab-roomtag, .lab-stage.is-dragging .lab-tag { opacity: .35; }
+
+/* ── 판 위의 도구: 보기 전환 · 필터 · 편집, 확대 단추, 범례 ── */
+.lab-ctl { position: absolute; z-index: 6; }
+.lab-tools { left: 12px; right: 12px; top: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.lab-tools > * { pointer-events: auto; }
+.lab-seg, .lab-chips { display: flex; gap: 2px; padding: 3px; border-radius: 11px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(8px); }
+.lab-seg button, .lab-chips button { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 13.5px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background-color .15s var(--ease), color .15s; }
+.lab-seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
+.lab-chips button.on { background: var(--raised); color: var(--ink); }
+.lab-chips button:not(.on) { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.lab-edit { margin-left: auto; }
+.lab-zoom { right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+.lab-zoom button { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 92%, transparent); font-size: 18px; line-height: 1; color: var(--ink); backdrop-filter: blur(8px); }
+.lab-zoom button:hover { background: var(--raised); }
+.lab-zoom svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lab.is-editing .lab-zoom { bottom: 84px; }
+.lab-legend { left: 12px; bottom: 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(8px); font-size: 12px; max-width: min(440px, calc(100% - 90px)); }
+.lab-legend .lg-h { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; padding: 7px 12px; border: 0; background: none; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.lab-legend .lg-b { display: grid; gap: 7px; padding: 0 12px 10px; }
+.lab-legend .lg-row { display: flex; flex-wrap: wrap; gap: 5px 12px; color: var(--ink2); }
+.lab-legend .lg-row span { display: inline-flex; align-items: center; gap: 5px; }
+.lg-lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--lc); }
+.lg-floor { width: 15px; height: 10px; border-radius: 3px; background: var(--fl); border: 1px solid var(--rim); }
+.lg-floor.hatch { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--lab-warn) 45%, transparent) 0 2px, transparent 2px 5px); border-color: color-mix(in srgb, var(--lab-warn) 40%, transparent); }
+.lg-floor.restrict { background: none; border: 1.5px dashed var(--lab-bad); }
+.lg-bot { width: 13px; height: 13px; border-radius: 4px; border: 1.5px dashed var(--accent); background: var(--accent-soft); }
+.lab-previewnote { left: 50%; top: 58px; transform: translateX(-50%); margin: 0; padding: 6px 13px; border-radius: 999px; background: var(--ink); color: var(--card); font-size: 13px; white-space: nowrap; }
+
+/* ── 정보 카드: 넓은 화면은 오른쪽 위, 휴대전화는 아래에서 올라오는 시트 ── */
+.lab-cardwrap { top: 58px; right: 12px; width: 324px; max-width: calc(100% - 24px); max-height: calc(100% - 128px); overflow: auto; border-radius: 16px; }
+.lab.is-editing .lab-cardwrap { max-height: calc(100% - 170px); }
+.lab-card { position: relative; display: flex; flex-direction: column; gap: 11px; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 20px 44px -22px rgba(17, 24, 39, .5); animation: lab-card-in .22s var(--ease) both; }
+@keyframes lab-card-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.lab-card .lc-x { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 18px; line-height: 1; }
+.lab-card .lc-x:hover { background: var(--raised); color: var(--ink); }
+.lab-card .lc-top { display: flex; align-items: center; gap: 12px; padding-right: 22px; min-width: 0; }
+.lab-card .lc-top > div { min-width: 0; display: grid; gap: 1px; }
+.lab-card .lc-top b { font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-card .lc-top small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-card .lc-code { flex: none; display: grid; place-items: center; min-width: 46px; height: 40px; padding: 0 6px; border-radius: 11px; background: var(--fl); border: 1px solid var(--rim); font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink2); }
+.lab-card .lc-art { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 13px; background: var(--raised); }
+.lc-face { flex: none; display: inline-block; border-radius: 50%; overflow: hidden; background: #e6edf9; box-shadow: 0 0 0 1.5px var(--card); }
+.lc-face img { display: block; width: 100%; height: 100%; object-fit: cover; transform: translateY(6%) scale(1.08); }
+.lab-card .lc-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.lab-card .pill { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 6px; }
+.lab-card .pill.warn { background: color-mix(in srgb, var(--lab-warn) 14%, transparent); color: var(--warn); } .lab-card .pill.bad { background: color-mix(in srgb, var(--lab-bad) 12%, transparent); color: var(--bad); }
+.lab-card .lc-kv { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 13.5px; }
+.lab-card .lc-kv > span:first-child { color: var(--muted); font-size: 12.5px; flex: none; }
+.lab-card .lc-who { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 2px 4px; border-radius: 8px; font-size: 13.5px; font-weight: 500; }
+.lab-card button.lc-who:hover { background: var(--raised); }
+.lab-card .lc-faces { display: flex; align-items: center; }
+.lab-card .lc-faces button { border: 0; background: none; padding: 0; margin-left: -5px; border-radius: 50%; }
+.lab-card .lc-faces button:first-child { margin-left: 0; }
+.lab-card .lc-faces i { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.lab-card .muted0 { color: var(--muted); font-size: 13px; }
+.lab-card .lc-list { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+.lab-card .lc-list li { border-top: 1px solid var(--line); }
+.lab-card .lc-list li:first-child { border-top: 0; }
+.lab-card .lc-list li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; background: none; font-size: 13px; text-align: left; min-width: 0; }
+.lab-card .lc-list li button:hover { background: var(--raised); }
+.lab-card .lc-list li button > i { width: 7px; height: 7px; border-radius: 50%; background: var(--lc); flex: none; }
+.lab-card .lc-list li button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-card .lc-list li small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lab-card .lc-list li small.is-bad { color: var(--bad); font-weight: 700; } .lab-card .lc-list li small.is-warn { color: var(--warn); font-weight: 700; }
+.lab-card .lc-list li.more { padding: 6px 10px; font-size: 12px; color: var(--muted); }
+.lab-card .lc-list.is-bars li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-family: var(--mono); font-size: 12px; }
+.lab-card .lc-list .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.lab-card .lc-list .bar i { display: block; height: 100%; border-radius: 3px; background: #7a8aa8; } .lab-card .lc-list .bar i.warn { background: var(--lab-warn); } .lab-card .lc-list .bar i.bad { background: var(--lab-bad); }
+.lab-card .lc-sum { margin: 0; font-size: 14px; color: var(--ink2); }
+.lab-card .lc-state { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+.lab-card .lc-state i { width: 9px; height: 9px; border-radius: 50%; background: var(--lab-ok); flex: none; }
+.lab-card .lc-state.t-warn i { background: var(--lab-warn); } .lab-card .lc-state.t-bad i { background: var(--lab-bad); } .lab-card .lc-state.t-none i { background: #9aa3b5; }
+.lab-card .lc-state.t-warn { color: var(--warn); } .lab-card .lc-state.t-bad { color: var(--bad); }
+.lab-card .lc-state span { margin-left: auto; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.lab-card .lc-bot { margin: 0; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--accent-soft); font-size: 13px; color: var(--accent); }
+.lab-card .lc-bot img { width: 22px; height: 22px; object-fit: contain; }
+.lab-card .lc-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 2px; }
+.lab-card .lc-row .primary { flex: 1; }
+.lab-card .lc-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.lab-card label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.lab-card input, .lab-card select { height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl); background: var(--card); font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+.lab-card .is-danger { color: var(--bad); border-color: color-mix(in srgb, var(--lab-bad) 35%, transparent); } .lab-card .is-danger:hover { background: color-mix(in srgb, var(--lab-bad) 8%, var(--card)); }
+/* 0.23.0 시설 일: 출입 상태 · 시간 예약 · 마우스 주문 · 수리 연락처 */
+.lab-card .lc-entry { margin: 0; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; }
+.lab-card .lc-entry i { width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; flex: none; background: var(--lab-ok); }
+.lab-card .lc-entry.is-ok { color: var(--ink2); } .lab-card .lc-entry.is-no { color: var(--bad); } .lab-card .lc-entry.is-no i { background: var(--lab-bad); }
+.lab-card .lc-book { display: grid; gap: 8px; padding-top: 11px; border-top: 1px solid var(--line); }
+.lab-card .lc-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.lab-card .lc-sec b { font-size: 13.5px; font-weight: 600; }
+.lab-card .lc-sec select { width: auto; height: 30px; font-size: 13px; padding: 0 8px; }
+.lab-card .xs { padding: 4px 10px; font-size: 12.5px; }
+.lab-card .lc-day { position: relative; height: 28px; border-radius: 7px; background: var(--raised); overflow: hidden; }
+.lab-card .lc-day span { position: absolute; bottom: 1px; z-index: 1; transform: translateX(-50%); font-family: var(--mono); font-size: 9.5px; color: var(--muted); pointer-events: none; }
+.lab-card .lc-day span:first-of-type { transform: translateX(3px); } .lab-card .lc-day span:last-of-type { transform: translateX(calc(-100% - 3px)); }
+.lab-card .lc-row .is-wide { flex: 1; }
+.lab-card .lc-day i { position: absolute; top: 3px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--lab-busy) 55%, transparent); }
+.lab-card .lc-day i.mine { background: var(--lab-busy); }
+.lab-card .lc-day i.pick { background: none; border: 1.5px dashed var(--lab-ok); height: 9px; } .lab-card .lc-day i.pick.bad { border-color: var(--lab-bad); }
+.lab-card .lc-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.lab-card .lc-slots li { display: flex; align-items: center; gap: 10px; font-size: 12.5px; min-height: 26px; }
+.lab-card .lc-slots li > span:first-child { font-family: var(--mono); font-size: 12px; color: var(--ink2); flex: none; }
+.lab-card .lc-slots li > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.lab-card .lc-done { margin: 0; font-size: 12.5px; color: var(--lab-ok); font-weight: 500; }
+.lab-card .lc-note.is-bad { color: var(--bad); }
+.lab-card .lc-form { display: grid; gap: 8px; }
+.lab-card .lc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lab-card .lc-contact { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.lab-card .lc-contact dt { color: var(--muted); font-size: 12.5px; }
+.lab-card .lc-contact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.lab-card .lc-contact a { color: var(--accent); text-decoration: none; } .lab-card .lc-contact a:hover { text-decoration: underline; }
+.lab-mini { display: block; overflow: visible; }
+.lab-mini-floor { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+/* ── 편집 도구 막대와 팔레트 ── */
+.lab-toolbar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100% - 20px); animation: lab-tools-in .28s var(--ease) both; }
+@keyframes lab-tools-in { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.lab-toolbar .tb-row { display: flex; align-items: center; gap: 3px; padding: 6px; border-radius: 18px; background: rgba(17, 24, 39, .95); box-shadow: 0 20px 40px -16px rgba(17, 24, 39, .65); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.lab-toolbar .tb { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: #e6eaf2; font-size: 14.5px; font-weight: 500; white-space: nowrap; flex: none; transition: background-color .15s var(--ease), color .15s; }
+.lab-toolbar .tb:hover:not(:disabled) { background: rgba(255, 255, 255, .12); }
+.lab-toolbar .tb.on { background: #fff; color: #111827; }
+.lab-toolbar .tb:disabled { opacity: .4; cursor: default; }
+.lab-toolbar .tb i { font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: rgba(255, 255, 255, .2); font-size: 11px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.lab-toolbar .tb.is-done { background: var(--accent); color: #fff; padding: 0 20px; margin-left: 2px; } .lab-toolbar .tb.is-done:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); }
+.lab-toolbar .tb-sep { width: 1px; height: 22px; margin: 0 5px; background: rgba(255, 255, 255, .18); flex: none; }
+.lab-toolbar .tb-hint { margin: 0; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--pin-bg); font-size: 13px; color: var(--ink2); white-space: nowrap; box-shadow: 0 8px 18px -12px rgba(17, 24, 39, .4); }
+.lab-palette { position: absolute; left: 50%; bottom: 82px; transform: translateX(-50%); z-index: 8; width: min(600px, calc(100% - 24px)); max-height: min(440px, calc(100% - 110px)); display: flex; flex-direction: column; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 24px 50px -22px rgba(17, 24, 39, .55); animation: lab-tools-in .22s var(--ease) both; }
+.lab-palette .pal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lab-palette .pal-head b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.lab-palette .pal-head input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-ctl); font-size: 14px; background: var(--card); }
+.lab-palette .pal-x { margin-left: auto; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 19px; line-height: 1; flex: none; }
+.lab-palette .pal-head input + .pal-x { margin-left: 0; }
+.lab-palette .pal-x:hover { background: var(--raised); color: var(--ink); }
+.lab-palette .pal-grid { display: grid; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+.lab-palette .pal-grid.is-rooms { grid-template-columns: repeat(4, 1fr); }
+.lab-palette .pal-grid.is-shapes { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.lab-palette .pal-grid button { display: grid; justify-items: center; gap: 4px; padding: 10px 6px 9px; border: 1px solid transparent; border-radius: 12px; background: none; transition: background-color .15s var(--ease), border-color .15s; }
+.lab-palette .pal-grid button:hover { background: var(--raised); }
+.lab-palette .pal-grid button.on { background: var(--accent-soft); border-color: var(--accent); }
+.lab-palette .pal-grid em { font-style: normal; font-size: 12.5px; font-weight: 500; text-align: center; line-height: 1.3; }
+.lab-palette .pal-grid small { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.lab-palette .pal-none { grid-column: 1 / -1; margin: 12px 0; text-align: center; color: var(--muted); font-size: 14px; }
+.lab-swatch { width: 68px; height: 44px; overflow: visible; }
+.lab-swatch .lab-floor { stroke-width: .3; }
+.lab-swatch .sw-wall { fill: var(--m-wall); stroke: var(--lab-cap); stroke-width: .2; } .lab-swatch .sw-wall.dark { fill: color-mix(in srgb, var(--m-wall) 82%, var(--lab-shade)); }
+
+/* ── 휴대전화 한눈에 보기 (좁은 화면 요약 대시보드: 강조 색 띠 없이 옅은 바탕·아이콘·알약으로만 구분) ── */
+.lab-mseg { margin-left: auto; }
+.lab-msum { display: grid; gap: 14px; margin-top: 4px; }
+.lab-msum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lab-msum-tile { display: grid; gap: 3px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); transition: background-color .15s var(--ease); }
+.lab-msum-tile:active { background: var(--raised); }
+.lab-msum-tile b { font-size: 22px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.lab-msum-tile b small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 3px; }
+.lab-msum-tile span { font-size: 12.5px; color: var(--muted); }
+.lab-msum-tile.is-hot { background: color-mix(in srgb, var(--lab-warn) 10%, var(--card)); border-color: color-mix(in srgb, var(--lab-warn) 38%, transparent); }
+.lab-msum-tile.is-hot b { color: var(--warn); }
+.lab-msum-tile.is-accent { background: color-mix(in srgb, var(--accent) 8%, var(--card)); border-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+.lab-msum-tile.is-accent b { color: var(--accent); }
+
+.lab-msum-sec { display: grid; gap: 8px; padding: 13px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+.lab-msum-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.lab-msum-h h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.lab-msum-h span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lab-msum-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.lab-msum-list li { border-top: 1px solid var(--line); }
+.lab-msum-list li:first-child { border-top: 0; }
+.lab-msum-list button { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border: 0; background: none; text-align: left; }
+.lab-msum-list .dot { margin-top: 6px; }
+.lab-msum-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lab-msum-txt b { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+.lab-msum-txt small { font-size: 12.5px; color: var(--muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.lab-msum-go { flex: none; font-size: 12px; font-weight: 500; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 9px; margin-top: 2px; }
+.lab-msum-more { justify-self: start; font-size: 13px; padding: 2px 0; }
+.lab-msum-empty { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+.lab-msum-rooms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lab-msum-room { display: grid; gap: 4px; text-align: left; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--line); background: var(--raised); }
+.lab-msum-room.is-warn { background: color-mix(in srgb, var(--lab-warn) 9%, var(--card)); border-color: color-mix(in srgb, var(--lab-warn) 30%, transparent); }
+.lab-msum-rtop { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.lab-msum-rtop b { font-size: 13.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-msum-rtop em { flex: none; font-style: normal; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; }
+.lab-msum-rtop em.warn { background: color-mix(in srgb, var(--lab-warn) 20%, transparent); color: var(--warn); }
+.lab-msum-rtop em.ok { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.lab-msum-room small { font-size: 12px; color: var(--muted); }
+
+.lab-msum-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-msum-quick .primary { margin-left: auto; }
+
+/* ── 좁은 화면(휴대전화): 수치 줄은 옆으로 밀고, 도구는 두 줄, 카드는 아래 시트 ── */
+@media (max-width: 1100px) { .lab-head { flex-wrap: wrap; } .lab-kpis { margin-left: 0; width: 100%; overflow-x: auto; scrollbar-width: none; } .lab-kpi { flex: none; } }
+@media (max-width: 620px) {
+  .lab-head { gap: 10px; margin-bottom: 10px; }
+  .lab-kpi { min-width: 0; padding: 7px 11px 8px; } .lab-kpi b { font-size: 17px; }
+  .lab-stage { border-radius: 16px; }
+  .lab-tools { flex-wrap: wrap; row-gap: 6px; left: 8px; right: 8px; top: 8px; }
+  .lab-chips { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .lab-chips button, .lab-seg button { padding: 0 10px; font-size: 13px; }
+  .lab-cardwrap { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; max-height: 58%; border-radius: 18px 18px 0 0; }
+  .lab-cardwrap .lab-card { border-radius: 18px 18px 0 0; border-bottom: 0; padding-top: 22px; animation-name: lab-sheet-up; }
+  .lab-cardwrap .lab-card::before { content: ''; position: absolute; left: 50%; top: 8px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line-strong); }
+  @keyframes lab-sheet-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .lab-cardwrap .lc-row { position: sticky; bottom: 0; margin: 0 -16px -16px; padding: 10px 16px 14px; background: var(--card); border-top: 1px solid var(--line); }
+  .lab.is-editing .lab-cardwrap { bottom: 72px; max-height: calc(100% - 200px); }
+  .lab-zoom { bottom: 10px; right: 8px; } .lab-zoom button { width: 34px; height: 34px; }
+  .lab-toolbar { bottom: 10px; }
+  .lab-toolbar .tb { height: 38px; padding: 0 10px; font-size: 13.5px; }
+  .lab-toolbar .tb-hint { white-space: normal; text-align: center; }
+  .lab-palette { bottom: 72px; }
+  .lab-palette .pal-grid.is-rooms { grid-template-columns: repeat(2, 1fr); }
+  .lab.is-editing .lab-zoom { bottom: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-card, .lab-toolbar, .lab-palette { animation: none; }
+  .lab-world.glide { transition: none; }
+  .lab-lamp *, .lab-led.blink, .lab-tether, .lab-bot .holo { animation: none !important; }
+}

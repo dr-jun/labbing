@@ -1,0 +1,23 @@
+/* 미션 안내(src/Coach.tsx): 지금 누를 곳의 금빛 고리 · 손가락 · 말풍선. 누르는 것을 막지 않습니다. */
+.coach { position: fixed; inset: 0; z-index: 131; pointer-events: none; }
+.coach-ring, .coach-tip { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity .18s; }
+.coach-ring.on, .coach-tip.on { opacity: 1; visibility: visible; }
+.coach-ring { box-shadow: 0 0 0 3px #ffc53d, 0 0 0 4.5px rgba(90, 58, 0, .45); }
+.coach-ring::after { content: ''; position: absolute; inset: 0; border-radius: inherit; animation: coach-ring 1.5s ease-out infinite; }
+@keyframes coach-ring { from { box-shadow: 0 0 0 3px rgba(255, 190, 40, .85); } to { box-shadow: 0 0 0 20px rgba(255, 190, 40, 0); } }
+.coach-hand { position: absolute; width: 36px; right: -15px; bottom: -27px; transform-origin: 40% 6%; transform: rotate(-12deg); filter: drop-shadow(0 4px 5px rgba(6, 24, 80, .35)); animation: coach-tap 1.5s ease-in-out infinite; }
+@keyframes coach-tap { 0%, 55%, 100% { transform: translate(5px, 6px) rotate(-12deg); } 22% { transform: translate(-3px, -4px) rotate(-18deg) scale(.92); } }
+.coach-ring.is-wait { box-shadow: none; } .coach-ring.is-wait::after { animation: none; }
+.coach-tip { display: flex; align-items: center; gap: 10px; max-width: min(340px, calc(100vw - 16px)); padding: 9px 13px; border-radius: 12px; background: #ffcf5a; color: #2b1d00; font-size: 14.5px; line-height: 1.4; font-weight: 700; word-break: keep-all; box-shadow: 0 10px 26px rgba(20, 14, 56, .32); }
+.coach-tip::before { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 2px; background: inherit; transform: rotate(45deg); }
+.coach-tip[data-at=down]::before { left: calc(var(--tail) - 6px); top: -5px; } .coach-tip[data-at=up]::before { left: calc(var(--tail) - 6px); bottom: -5px; } .coach-tip[data-at=side]::before { left: -5px; top: calc(50% - 6px); }
+.coach-tip button { flex: none; height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: #2b1d00; color: #ffe3a0; font-size: 13.5px; font-weight: 700; white-space: nowrap; pointer-events: auto; } .coach-tip button:hover { background: #47320a; }
+@media (prefers-reduced-motion: reduce) { .coach-ring::after, .coach-hand { animation: none; } }
+/* 대화창이 어디인지: 방을 고르는 동안 대화창 전체에 금빛 테두리 */
+[data-coach-dock] .dock { outline: 3px solid #ffc53d; outline-offset: 1px; }
+/* 누를 곳이 화면 밖일 때: 어느 쪽인지 알려 주는 단추 */
+.coach-far { position: fixed; left: 50%; bottom: 26px; translate: -50% 0; padding: 10px 16px; border: 0; border-radius: 999px; background: #ffcf5a; color: #2b1d00; font: 700 14px var(--sans); box-shadow: 0 8px 22px rgba(20, 16, 60, .28); opacity: 0; visibility: hidden; transition: opacity .2s; cursor: pointer; white-space: nowrap; }
+.coach-far.on { opacity: 1; visibility: visible; pointer-events: auto; } .coach-far[data-at=up] { bottom: auto; top: 70px; }
+@media (max-width: 759px) { .coach-far { bottom: calc(var(--mtab-h, 60px) + 14px); } }
+/* 누르기만 하는 안내는 말풍선 없이 읽어 주기에만 둡니다(화면에는 쓸 말 + [대신 써 주기] · 기다림 · 다른 기록 안내만). */
+.coach-tip.is-quiet { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

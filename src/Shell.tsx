@@ -8,6 +8,7 @@ import { AgentFace, BotFace, ownFace, spriteSrc, Token } from './sprites';
 import { FaceOf, GlassFace } from './bots/Face';
 import { msgsIn } from './Dock';
 import { expiringLots, leftText, usedLine } from './Usage';
+import { duePhases } from '../shared/phases.mjs';
 import { FACE_ON, nav } from './go';
 import { josa, nim } from '../shared/text.mjs';
 import type { Entity, Issue, Persona, Workspace } from './types';
@@ -59,11 +60,26 @@ function Popover({ id, pop, setPop, button, children, className = '', label }: {
 // ───────── 왼쪽 세로 메뉴 ─────────
 // 묶음: 오늘(연구실 · 일정) · 지식(온톨로지) · 관리(기록 · 권한 · 설정). 권한은 책임자일 때만 있습니다. 설정(0.21.0)에는 AI 연결이 있습니다.
 const GROUPS: { label: string; tabs: Tab[] }[] = [{ label: '오늘', tabs: ['lab', 'schedule', 'approve'] }, { label: '지식', tabs: ['notebook', 'graph'] }, { label: '도우미', tabs: ['bots'] }, { label: '관리', tabs: ['log', 'access', 'settings'] }];
-export function Rail({ tabs, now, go, badge, slim, setSlim }: { tabs: [Tab, string][]; now: Tab; go: (t: Tab) => void; badge: Partial<Record<Tab, number>>; slim: boolean; setSlim: (v: boolean) => void }) {
+export function Rail({ tabs, now, go, badge, slim, setSlim, w, labs, goLab, newBlank }: { tabs: [Tab, string][]; now: Tab; go: (t: Tab) => void; badge: Partial<Record<Tab, number>>; slim: boolean; setSlim: (v: boolean) => void; w: Workspace; labs: LabRef[]; goLab: (id: string) => void; newBlank: () => void }) {
   const label = new Map(tabs);
+  const mine = labs.find(x => x.blank && x.id !== w.id);
+  const demoLab = labs.find(x => x.demo && x.id !== w.id);
   return (
     <nav className="rail" aria-label="화면" data-tour="rail">
       <div className="rail-logo"><img src="/labbing-trio.webp" alt="" width={34} height={29} style={{ objectFit: 'contain' }} /><b>Labbing</b></div>
+      {w.blank && demoLab ? (
+        <button type="button" className="rail-own is-demo" onClick={() => goLab(demoLab.id)} title="예시 연구실로 돌아가기" aria-label="예시 연구실로 돌아가기">
+          <Ic name="lab" size={18} /><span>예시 연구실</span>
+        </button>
+      ) : mine ? (
+        <button type="button" className="rail-own" onClick={() => goLab(mine.id)} title={mine.name} aria-label={mine.name}>
+          <Ic name="lab" size={18} /><span>우리 랩</span>
+        </button>
+      ) : (
+        <button type="button" className="rail-own" onClick={newBlank} title="빈 연구실에서 우리 랩을 10단계로 만들어요" aria-label="우리 랩 만들기">
+          <Ic name="plus" size={18} /><span>우리 랩 만들기</span>
+        </button>
+      )}
       <div className="rail-scroll">
         {GROUPS.map(g => {
           const items = g.tabs.filter(t => label.has(t));
@@ -101,11 +117,26 @@ export type TopProps = {
 export function TopBar(p: TopProps) {
   const { w, pop, setPop } = p;
   const today = w.today;
+  const mine = p.labs.find(x => x.blank && x.id !== w.id);
+  const demoLab = p.labs.find(x => x.demo && x.id !== w.id);
   return (
     <header className="top">
       <div className="tb-lab" title={w.demo ? '예시 연구실의 오늘은 ' + w.today + '로 고정되어 있어요' : undefined}>
         <b>{w.name}</b><time dateTime={today}>{dayText(today)}</time>
       </div>
+      {w.blank && demoLab ? (
+        <button type="button" className="tb-own is-demo" onClick={() => p.goLab(demoLab.id)} title="예시 연구실로 돌아가기" aria-label="예시 연구실로 돌아가기">
+          <Ic name="lab" size={16} /><span>예시 연구실</span>
+        </button>
+      ) : mine ? (
+        <button type="button" className="tb-own" onClick={() => p.goLab(mine.id)} title={mine.name} aria-label={mine.name}>
+          <Ic name="lab" size={16} /><span>우리 랩</span>
+        </button>
+      ) : (
+        <button type="button" className="tb-own" onClick={p.newBlank} title="우리 랩 만들기" aria-label="우리 랩 만들기">
+          <Ic name="plus" size={16} /><span>우리 랩 만들기</span>
+        </button>
+      )}
       <button className="tb-find" onClick={p.openFind} data-tour="find" aria-label={'기록, 화면, 행동 찾기 ' + KEY_FIND}>
         <Ic name="search" size={17} /><span>기록, 화면, 행동 찾기</span><kbd>{KEY_FIND}</kbd>
       </button>
@@ -162,13 +193,14 @@ function Engine({ pop, setPop, openSettings }: { pop: Pop; setPop: (p: Pop) => v
 }
 
 // 안내(?): 화면 다섯 곳만 짚는 짧은 둘러보기와 단축키
-function Help({ w, pop, setPop, startTour, openRoom }: TopProps) {
+function Help({ w, pop, setPop, startTour, openRoom, newBlank, labs }: TopProps) {
   return (
     <Popover id="help" pop={pop} setPop={setPop} label="안내" className="pop-help"
       button={t => <button {...t} className="tb-ic" aria-label="안내" title="안내"><Ic name="help" /></button>}>
       <ul className="pop-list">
         <li><button onClick={() => { setPop(null); window.dispatchEvent(new Event('labbing:eval')); }}><span className="pop-ic"><Ic name="check" size={18} /></span><span className="pt"><b>초보자 가이드 (미션 10개)</b><small>이야기를 따라 핵심 체험 · 15분 안쪽</small></span></button></li>
         <li><button onClick={() => { setPop(null); window.dispatchEvent(new Event('labbing:advanced')); }}><span className="pop-ic"><Ic name="compass" size={18} /></span><span className="pt"><b>심화 가이드 (전체 기능 6가지)</b><small>권한 · 실험노트 · 소통 · 논문 비교 · 보고서</small></span></button></li>
+        <li><button onClick={() => { setPop(null); newBlank(); }}><span className="pop-ic"><Ic name="plus" size={18} /></span><span className="pt"><b>{labs.some(x => x.blank) ? '우리 랩 다시 만들기' : '우리 랩 만들기'}</b><small>빈 연구실에서 10단계로 시작해요</small></span></button></li>
         <li><button onClick={() => { setPop(null); startTour(); }}><span className="pop-ic"><Ic name="compass" size={18} /></span><span className="pt"><b>둘러보기</b><small>화면 다섯 곳을 짚어요</small></span></button></li>
         <li><button onClick={() => { setPop(null); openRoom('tutor'); }}><AgentFace id="tutor" size={30} /><span className="pt"><b>교육 Bot에게 묻기</b><small>"사용법 알려 줘"</small></span></button></li>
         {w.demo && <li><button onClick={() => { setPop(null); window.dispatchEvent(new Event('labbing:intro')); }}><span className="pop-ic"><Ic name="play" size={18} /></span><span className="pt"><b>인트로 다시 보기</b><small>네 장면 · 건너뛸 수 있어요</small></span></button></li>}
@@ -193,12 +225,13 @@ function Bell({ w, pop, setPop, unreadRooms, bots, byId, openRoom, open }: TopPr
     const all = new Set([...seen, ...issues.map(i => i.id)]); setSeen(all);
     try { localStorage.setItem(issueKey(w), JSON.stringify([...all].slice(-400))); } catch { /* 기억하지 못해도 목록은 그대로 보입니다 */ }
   }, [pop]);
-  // 고침 11: 새로 낸(또는 확인받은) 실험노트와, 일주일 안에 끝나는 시약은 따로 묶어 먼저 보여 줍니다.
+  // 고침 11: 새로 낸(또는 확인받은) 실험노트와, 일주일 안에 끝나는 시약 · 마감 다가오는 프로젝트 단계를 먼저 보여 줍니다.
   const noteKey = 'labbing.notes.' + w.id + '.' + w.persona.id, news = w.notebook?.news || [], soon = useMemo(() => expiringLots(w).soon, [w.onto, w.today]);
+  const soonPhases = useMemo(() => duePhases(w.phases || [], w.today) as { id: string; title: string; projectCode?: string; ownerName?: string; ownerAvatar?: string; end: string; left: number }[], [w.phases, w.today]);
   const [read, setRead] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(noteKey) || '[]'); } catch { return []; } }), [newNotes, setNewNotes] = useState<string[]>([]), unread = news.filter(x => !read.includes(x.key));
   useEffect(() => { if (pop !== 'bell') return; setNewNotes(unread.map(x => x.key)); const all = [...new Set([...read, ...news.map(x => x.key)])].slice(-300); setRead(all); try { localStorage.setItem(noteKey, JSON.stringify(all)); } catch { /* 기억하지 못해도 목록은 그대로 보입니다 */ } }, [pop]);
   const others = issues.filter(i => i.kind !== 'lot_expiring');
-  const dot = unreadRooms.length > 0 || unseen.length > 0 || unread.length > 0, go = (f: () => void) => { setPop(null); f(); };
+  const dot = unreadRooms.length > 0 || unseen.length > 0 || unread.length > 0 || soonPhases.length > 0, go = (f: () => void) => { setPop(null); f(); };
   const lastBot = (id: string) => msgsIn(w, id).filter(m => m.role === 'agent').at(-1)?.text || '';
   const goIssue = (i: Issue) => go(() => i.nodes[0] ? open(i.nodes[0]) : openRoom('check'));
   return (
@@ -209,6 +242,18 @@ function Bell({ w, pop, setPop, unreadRooms, bots, byId, openRoom, open }: TopPr
         <ul className="pop-list">{unreadRooms.map(r => (
           <li key={r.id}><button onClick={() => go(() => openRoom(r.id))}><BotAvatar id={r.id} bots={bots} byId={byId} size={30} />
             <span className="pt"><b>{bots.get(r.id.split('~')[0])?.name || 'Bot'}<em className="pill">{r.n}</em></b><small>{lastBot(r.id)}</small></span></button></li>
+        ))}</ul>
+      </>}
+      {soonPhases.length > 0 && <>
+        <p className="pop-title">마감 임박 단계 <span>{soonPhases.length}</span></p>
+        <ul className="pop-list">{soonPhases.slice(0, 4).map(p => (
+          <li key={p.id}><button onClick={() => go(() => nav.schedule())}>
+            {p.ownerAvatar ? <PersonFace avatar={p.ownerAvatar} size={30} /> : <span className="pop-ic"><Ic name="schedule" size={18} /></span>}
+            <span className="pt">
+              <b><span className="cut">{p.title}</span><em className="pp-left">{p.left < 0 ? Math.abs(p.left) + '일 지남' : p.left === 0 ? '오늘 마감' : p.left + '일 남음'}</em></b>
+              <small>{[p.projectCode, p.ownerName, p.end + ' 마감 · 완료 또는 기간 재설정'].filter(Boolean).join(' · ')}</small>
+            </span>
+          </button></li>
         ))}</ul>
       </>}
       {news.length > 0 && <>
@@ -262,7 +307,7 @@ function PersonChip({ w, pop, setPop, enter, guest, userName, onReset, labs, goL
       <div className="pop-sep" />
       <ul className="pop-list">
         {labs.filter(x => x.id !== w.id).map(x => <li key={x.id}><button onClick={() => { setPop(null); goLab(x.id); }}><span className="pop-ic"><Ic name="lab" size={18} /></span><span className="pt"><b>{x.demo ? '예시 연구실로 가기' : x.name + '(으)로 가기'}</b><small>{x.demo ? '기록이 가득한 연구실을 둘러봐요' : x.blank ? '빈 연구실에서 시작한 우리 연구실' : ''}</small></span></button></li>)}
-        <li><button onClick={() => { setPop(null); newBlank(); }}><span className="pop-ic"><Ic name="compass" size={18} /></span><span className="pt"><b>{labs.some(x => x.blank) ? '빈 연구실 다시 만들기' : '빈 연구실에서 시작'}</b><small>열 단계로 우리 연구실을 만들어요</small></span></button></li>
+        <li><button onClick={() => { setPop(null); newBlank(); }}><span className="pop-ic"><Ic name="plus" size={18} /></span><span className="pt"><b>{labs.some(x => x.blank) ? '우리 랩 다시 만들기' : '우리 랩 만들기'}</b><small>빈 연구실에서 10단계로 시작해요</small></span></button></li>
         <li><button onClick={() => { setPop(null); openSettings(); }}><span className="pop-ic"><Ic name="gear" size={18} /></span><span className="pt"><b>설정</b><small>AI 연결 · 내 Claude Code · Codex 구독으로 쓰기</small></span></button></li>
         {guest
           ? <li><button onClick={() => { setPop(null); onReset(); }}><span className="pop-ic"><Ic name="reset" size={18} /></span><span className="pt"><b>처음 상태로</b><small>만든 연구실과 바꾼 것을 지우고 예시 연구실을 새로 받아요</small></span></button></li>

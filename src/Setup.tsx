@@ -35,7 +35,7 @@ export function StartBlank({ onMake, onBack, has }: { onMake: (v: { name: string
         <div className="field"><label htmlFor="st-topic">무엇을 연구하나요? <span>(선택)</span></label><input id="st-topic" className="input" value={v.topic} maxLength={200} placeholder="예: 각질세포가 상처 뒤 장벽을 다시 세우는 과정" onChange={put('topic')} /></div>
         {has && <p className="set-note">전에 만든 빈 연구실이 있어요. 새로 만들면 그 연구실은 지워져요.</p>}
         {err && <div className="bx-note bad">{err}</div>}
-        <div className="start-go"><button className="btn primary" disabled={busy || !v.name.trim() || !v.pi.trim()}>{busy ? '만드는 중' : has ? '새로 만들기' : '빈 연구실 만들기'}</button><button type="button" className="btn ghost" onClick={() => setV({ name: '피부 장벽 연구실', pi: '정하윤', topic: '각질세포가 상처 뒤 장벽을 다시 세우는 과정' })}>예시로 채우기</button><button type="button" className="btn ghost" onClick={onBack}>돌아가기</button></div>
+        <div className="start-go"><button className="btn primary" disabled={busy || !v.name.trim() || !v.pi.trim()}>{busy ? '만드는 중' : has ? '새로 만들기' : '우리 랩 만들기'}</button><button type="button" className="btn ghost" onClick={() => setV({ name: '피부 장벽 연구실', pi: '정하윤', topic: '각질세포가 상처 뒤 장벽을 다시 세우는 과정' })}>예시로 채우기</button><button type="button" className="btn ghost" onClick={onBack}>돌아가기</button></div>
       </form>
       <p className="fine center">적은 글과 올린 도면은 AI(생성 모델 · 판정 모델)가 읽어요. 실제 사람의 개인정보나 공개하면 안 되는 자료는 넣지 마세요. 만든 연구실은 하루 뒤 지워져요.</p>
     </main>

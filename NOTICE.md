@@ -1,6 +1,9 @@
 # Third-Party Notices & Attributions
 
-Labbing Open Core is licensed under the **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)** (`LICENSE`). Commercial licenses and hosted/on-premise proprietary AI extensions are available separately.
+Copyright (c) 2026 Seong-Jun Kang, Ph.D. All rights reserved.
+
+**Labbing Open Core (formerly FlyLabs)** is licensed under the **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)** (see [`LICENSE`](./LICENSE)).
+Commercial licenses and hosted/on-premise proprietary AI extensions are available separately by contacting `sjkang89@gmail.com`.
 
 ## Design & Architecture References (No External Code Copied)
 - **NVIDIA Auto Ontology** (`https://github.com/NVIDIA/auto-ontology`, Apache License 2.0): Design inspiration for ontology term definitions, certification tracking (`certified`, `partial`, `pending`), answerability checking, and verified correction feedback loops, implemented from scratch in JavaScript (`shared/schema.mjs`, `shared/graph.mjs`, `server/ontology.mjs`, `server/chat.mjs`).

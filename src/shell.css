@@ -17,6 +17,12 @@ kbd { font-family: var(--mono); font-size: 11.5px; line-height: 18px; color: var
 .rail { position: sticky; top: 0; z-index: 40; height: 100dvh; display: flex; flex-direction: column; background: var(--card); border-right: 1px solid var(--line); overflow: hidden; }
 .rail-logo { flex: none; display: flex; align-items: center; gap: 10px; height: var(--top-h); padding: 0 20px; }
 .rail-logo b { font-size: 17px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.rail-own { flex: none; display: flex; align-items: center; gap: 10px; height: 40px; margin: 4px 12px 6px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease); }
+.rail-own .ic { flex: none; color: currentColor; }
+.rail-own span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail-own:hover { background: var(--accent); color: #fff; } .rail-own:active { transform: scale(.98); }
+.rail-own.is-demo { background: var(--raised); color: var(--ink2); }
+.rail-own.is-demo:hover { background: var(--line); color: var(--ink); }
 .rail-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 16px; display: flex; flex-direction: column; gap: 20px; scrollbar-width: none; }
 .rail-group { display: grid; gap: 2px; }
 .rail-label { padding: 0 12px 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
@@ -29,7 +35,8 @@ kbd { font-family: var(--mono); font-size: 11.5px; line-height: 18px; color: var
 .rail-fold { flex: none; width: auto; margin: 6px 12px 14px; color: var(--muted); font-size: 14px; }
 /* 아이콘만 남긴 메뉴: 사람이 접었거나, 화면이 1280px보다 좁을 때 */
 .shell.is-slim .rail-logo { justify-content: center; padding: 0; }
-.shell.is-slim .rail-logo b, .shell.is-slim .rail-item span, .shell.is-slim .rail-label { display: none; }
+.shell.is-slim .rail-logo b, .shell.is-slim .rail-item span, .shell.is-slim .rail-own span, .shell.is-slim .rail-label { display: none; }
+.shell.is-slim .rail-own { justify-content: center; margin: 4px 10px 6px; padding: 0; }
 .shell.is-slim .rail-scroll { padding: 10px 10px 16px; gap: 10px; }
 .shell.is-slim .rail-group + .rail-group { border-top: 1px solid var(--line); padding-top: 10px; }
 .shell.is-slim .rail-item { justify-content: center; padding: 0; }
@@ -38,7 +45,8 @@ kbd { font-family: var(--mono); font-size: 11.5px; line-height: 18px; color: var
 @media (min-width: 760px) and (max-width: 1279px) {
   .shell { --rail-w: var(--rail-slim); }
   .rail-logo { justify-content: center; padding: 0; }
-  .rail-logo b, .rail-item span, .rail-label, .rail-fold { display: none; }
+  .rail-logo b, .rail-item span, .rail-own span, .rail-label, .rail-fold { display: none; }
+  .rail-own { justify-content: center; margin: 4px 10px 6px; padding: 0; }
   .rail-scroll { padding: 10px 10px 16px; gap: 10px; }
   .rail-group + .rail-group { border-top: 1px solid var(--line); padding-top: 10px; }
   .rail-item { justify-content: center; padding: 0; }
@@ -51,6 +59,12 @@ kbd { font-family: var(--mono); font-size: 11.5px; line-height: 18px; color: var
 .tb-lab { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; overflow: hidden; }
 .tb-lab b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tb-lab time { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 데스크톱에서는 왼쪽 메뉴(.rail-own)에 두고, 왼쪽 메뉴가 숨겨지는 휴대전화(<760px)에서만 위쪽 바에 표시합니다. */
+.tb-own { display: none; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: var(--accent-soft); color: var(--accent); cursor: pointer; transition: background-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease); }
+.tb-own span { display: none; }
+.tb-own:hover { background: var(--accent); color: #fff; } .tb-own:active { transform: scale(.94); }
+.tb-own.is-demo { background: var(--raised); color: var(--ink2); }
+.tb-own.is-demo:hover { background: var(--line); color: var(--ink); }
 .tb-find { flex: none; display: flex; align-items: center; gap: 10px; width: min(380px, 30vw); height: 40px; padding: 0 8px 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--muted); font-size: 14.5px; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
 .tb-find:hover { border-color: var(--line-strong); box-shadow: 0 1px 2px rgba(17, 24, 39, .05); }
 .tb-find span { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -146,15 +160,16 @@ kbd { font-family: var(--mono); font-size: 11.5px; line-height: 18px; color: var
 @media (max-width: 1179px) { .tb-find { width: min(300px, 28vw); } .tb-chip small { display: none; } }
 @media (max-width: 959px) { .tb-find { width: 40px; padding: 0; justify-content: center; } .tb-find span, .tb-find kbd { display: none; } .tb-chip > span:not(.token) { max-width: 104px; } }
 
-/* 휴대전화(760px 미만): 메뉴는 아래 탭이 되고, 위쪽 바에는 연구실 · 찾기 · 밝기 · 알림 · 사람만 남습니다. */
+/* 휴대전화(760px 미만): 메뉴는 아래 탭이 되고, 위쪽 바에는 연구실 · 우리 랩(+) · 찾기 · 언어 · 밝기 · 안내 · 알림 · 사람만 남습니다. */
 @media (max-width: 759px) {
   :root { --top-h: 56px; --mtab-h: calc(60px + env(safe-area-inset-bottom)); }
   .shell { grid-template-columns: minmax(0, 1fr); }
   .rail, .tb-fold, .pop-wrap[data-tour="engine"] { display: none; }
   .top { gap: 2px; padding: 0 8px 0 12px; }
-  .tb-lab b { font-size: 13.5px; } .tb-lab time { font-size: 11px; }
-  .tb-ic, .tb-find { width: 34px; height: 34px; }
-  .tb-chip { margin-left: 2px; padding: 0 8px 0 4px; height: 36px; gap: 5px; } .tb-chip > svg { display: none; }
+  .tb-lab b { font-size: 13px; } .tb-lab time { font-size: 10.5px; }
+  .tb-own { display: inline-flex; width: 30px; height: 30px; border-radius: 9px; }
+  .tb-ic, .tb-find { width: 30px; height: 30px; }
+  .tb-chip { margin-left: 2px; padding: 0 7px 0 4px; height: 34px; gap: 4px; } .tb-chip > svg { display: none; } .tb-chip > span:not(.token) { max-width: 78px; }
   .pop { position: fixed; top: calc(var(--top-h) + 6px); left: 8px; right: 8px; width: auto !important; max-height: calc(100dvh - var(--top-h) - var(--mtab-h) - 16px); }
   .palette-wrap { padding: 8px; } .palette { max-height: calc(100dvh - 16px); }
   .mtabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; display: flex; height: var(--mtab-h); padding-bottom: env(safe-area-inset-bottom); background: var(--card); border-top: 1px solid var(--line); }

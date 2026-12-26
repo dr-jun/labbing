@@ -27,7 +27,7 @@
     "typescript": "5.9.3",
     "vite": "8.3.3"
   },
-  "description": "Labbing Open Core \u2014 Connected virtual lab, 16-domain lab knowledge graph, server-side RBAC, deterministic lab Bots, and isolated reproducible analysis gateway (AGPL-3.0-only).",
+  "description": "Labbing Open Core - Connected 3D virtual lab, 16-domain biomedical knowledge graph, multi-phase experiment schedule, server-side 7x16 RBAC, deterministic lab Bots, and isolated reproducible analysis gateway (AGPL-3.0-only).",
   "license": "AGPL-3.0-only",
   "homepage": "https://labbing.app/en",
   "repository": {

@@ -42,7 +42,7 @@ export function PersonaPick({ lab, personas, onPick, onLogout, user, onBlank, bl
         && <div className="pick-rest">{rest.map(p => <button key={p.id} className="chipbtn" onClick={() => pick(p.id)} disabled={!!busy} title={sees(p)}><Face p={p} size={22} />{p.name}<small>{p.class}</small></button>)}</div>}
       <div className="pick-or bx">
         <div><b>우리 연구실로 해 보고 싶다면</b><span>빈 연구실에서 시작해요. 사람 · 방 · 장비 · 시약부터 첫 실험까지 열 단계를 하나씩 안내해요.</span></div>
-        <span className="inline">{blank && <button className="btn" onClick={blank.open}>{blank.name} 이어서 하기</button>}<button className={'btn' + (blank ? ' ghost' : ' primary')} onClick={onBlank}>{blank ? '새로 만들기' : '빈 연구실에서 시작'}</button></span>
+        <span className="inline">{blank && <button className="btn" onClick={blank.open}><span>{blank.name}</span> 이어서 하기</button>}<button className={'btn' + (blank ? ' ghost' : ' primary')} onClick={onBlank}>{blank ? '새로 만들기' : '우리 랩 만들기'}</button></span>
       </div>
       <p className="fine center">{lab} · 체험용이라 누구로든 들어가 볼 수 있어요.{user ? <> <button className="link" onClick={onLogout}>{user} · 로그아웃</button></> : ' 바꾼 내용은 하루 뒤 지워져요.'}{onIntro && <> <button className="link" onClick={onIntro}>인트로 다시 보기</button></>}</p>
     </main>

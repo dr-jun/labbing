@@ -16,7 +16,7 @@ const detect = (): Lang => {
     return localStorage.getItem(KEY) === 'ko' ? 'ko' : 'en';
   } catch { return 'en'; }
 };
-export const LANG: Lang = typeof window === 'undefined' ? 'ko' : detect();
+export const LANG: Lang = typeof window === 'undefined' ? 'en' : detect();
 export const EN = LANG === 'en';
 const collecting = () => { try { return sessionStorage.getItem(COLLECT) === '1'; } catch { return false; } };
 

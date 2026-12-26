@@ -27,6 +27,7 @@ import { Rail, TopBar, MobileTabs, type Tab, type Pop, type BotRef, type LabRef 
 import { Palette, type Action } from './Palette';
 import { Tour } from './Tour';
 import { Approvals, waitingFor } from './Approvals';
+import { duePhases } from '../shared/phases.mjs';
 import { EvalGate, evalPick, evalStart, evalDrop, Usability } from './Usability';
 import { AdvancedGuide } from './AdvancedGuide';
 import { Intro, introSeen, markIntro, type IntroAction } from './Intro';
@@ -99,20 +100,48 @@ function Lab({ user, guest, onLogout }: { user: User; guest: boolean; onLogout: 
   // 빈 연구실 만들기: 만들면 책임자로 바로 들어갑니다.
   const makeBlank = async (v: { name: string; pi: string; topic: string; replace?: boolean }) => { const made = await api<Workspace>('/workspaces/blank', v); await loadLabs(); remember('labbing.lab', made.id); setW(made); setMaking(false); };
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t); }, [toast]);
-  if (err) return <div className="boot">{err}</div>;
-  if (!w) return <div className="boot">연구실을 불러오는 중입니다…</div>;
   // 누구로 볼지 고릅니다. 고르면 서버가 그 사람에게 허가된 것만 보내고, 대화도 그 사람의 것으로 바뀝니다. 비우면 고르는 화면으로 돌아갑니다.
-  const enter = async (personId: string | null) => {
+  const enter = useCallback(async (personId: string | null) => {
+    if (!w) return;
     try { await flushRoster(); setW(await api<Workspace>('/workspaces/' + w.id + '/persona', { personId })); }
     catch (x) { setToast((x as Error).message); }
-  };
+  }, [w?.id, setW]);
+  const first = !!w && !!w.needPersona && w.demo && !introSeen(w.id) && !new URLSearchParams(location.search).get('chat');
+  const lead = w?.personas.find(p => p.class === '교수');
+  // ?mode=browse / ?mode=own 직접 진입 지원
+  useEffect(() => {
+    const mode = new URLSearchParams(location.search).get('mode');
+    if (!first || !w || !mode || going) return;
+    if (mode === 'own') { evalDrop(); markIntro(w.id); setChose(true); setMaking(true); }
+    else if (mode === 'browse' && lead) { evalDrop(); setGoing(true); enter(lead.id).finally(() => { markIntro(w.id); setChose(true); setGoing(false); }); }
+  }, [first, w?.id, lead?.id]);
+  if (err) return <div className="boot">{err}</div>;
+  if (!w) return <div className="boot">연구실을 불러오는 중입니다…</div>;
   const note = toast && <div className="toast" role="status">{toast}</div>;
   const mine = labs.find(x => x.blank && x.id !== w.id);
-  const first = !!w.needPersona && w.demo && !introSeen(w.id) && !new URLSearchParams(location.search).get('chat');
-  // 처음 들어온 사람에게는 인트로 앞에서 일반 체험과 최종 보고서용 판 중 하나를 고르게 합니다(src/Choose.tsx).
-  if (first && !again && !making && !chose && wantsChoose()) return <><Choose onGeneral={() => setChose(true)} />{note}</>;
+  // 처음 들어온 사람에게는 게임형 미션 데모 · 실험실 살펴보기(일반 데모) · 우리 랩 만들기 중 고르게 합니다(src/Choose.tsx).
+  if (first && !again && !making && !chose && wantsChoose()) {
+    const browse = async () => {
+      if (going) return;
+      evalDrop();
+      if (!lead) { markIntro(w.id); setChose(true); return; }
+      setGoing(true);
+      await enter(lead.id);
+      markIntro(w.id);
+      setChose(true);
+      setGoing(false);
+      setToast('자유 살펴보기 모드예요. 왼쪽 메뉴와 Bot 방에서 모든 기능을 둘러볼 수 있어요.');
+    };
+    return <><Choose
+      onMission={() => setChose(true)}
+      onBrowse={browse}
+      onOwn={() => { evalDrop(); markIntro(w.id); setChose(true); setMaking(true); }}
+      onOther={() => { evalDrop(); markIntro(w.id); setChose(true); }}
+      blank={mine ? { name: mine.name, open: () => { evalDrop(); markIntro(w.id); setChose(true); goLab(mine.id); } } : undefined}
+      wait={going ? '연구실로 들어가고 있어요…' : undefined}
+    />{note}</>;
+  }
   if (again || (first && !making)) {
-    const lead = w.personas.find(p => p.class === '교수');
     const done = () => { markIntro(w.id); setAgain(false); setGoing(false); seen(n => n + 1); };
     const go = async (a: IntroAction) => {
       if (going) return;
@@ -249,7 +278,7 @@ function Main({ w, setW, g, bots, guest, userName, onLogout, enter, toast, labs,
     { key: 'newbot', title: '새 Bot 만들기', words: '봇 에이전트 추가 비서', icon: <Ic name="chat" size={18} />, run: () => openBots({ page: 'new' }) },
     { key: 'ai', title: 'AI 연결', sub: '내 Claude Code · Codex 구독으로 쓰기', words: '설정 구독 모델 claude codex 클로드 코덱스 연결 프로그램 브리지 api', icon: <Ic name="gear" size={18} />, run: openSettings },
     { key: 'botlist', title: '추천 Bot 보기', words: '봇 목록 에이전트', icon: <Ic name="chat" size={18} />, run: () => openBots({ page: 'list' }) },
-    { key: 'blank', title: labs.some(x => x.blank) ? '빈 연구실 다시 만들기' : '빈 연구실에서 시작', words: '시작 안내 온보딩 새 연구실', icon: <Ic name="compass" size={18} />, run: newBlank },
+    { key: 'blank', title: labs.some(x => x.blank) ? '우리 랩 다시 만들기' : '우리 랩 만들기', sub: '빈 연구실에서 10단계로 시작', words: '우리 랩 만들기 시작 안내 온보딩 새 연구실 빈 연구실', icon: <Ic name="plus" size={18} />, run: newBlank },
     { key: 'fold', title: dock ? '대화창 접기' : '대화창 펴기', words: '대화 메신저', icon: <Ic name="foldRight" size={18} />, run: () => setDock(!dock) },
     { key: 'tour', title: '둘러보기', words: '안내 도움말 사용법', icon: <Ic name="compass" size={18} />, run: () => setTouring(true) },
     { key: 'eval', title: '초보자 가이드 (미션 10개)', sub: '이야기를 따라 핵심 체험 · 15분 안쪽', words: '초보 평가 설문 sus 사용성 테스트 미션 가이드', icon: <Ic name="check" size={18} />, run: () => window.dispatchEvent(new Event('labbing:eval')) },
@@ -260,10 +289,11 @@ function Main({ w, setW, g, bots, guest, userName, onLogout, enter, toast, labs,
   const dockEl = <Dock w={w} g={g as unknown as { byId: Map<string, Entity> }} botTotal={bots.total} setW={setW} act={act} open={open} toast={toast} isOpen={solo ? true : dock} setOpen={setDock} room={room} setRoom={setRoom} about={about} setAbout={setAbout} unread={unread} markRead={markRead} total={total} foldTo={foldRef} fillRef={fillRef} tell={tell} told={() => setTell(null)} />;
   // 새 창에서 연 대화
   if (solo) return <Bx.Provider value={{ ...bx, openBots: () => { window.opener?.focus?.(); toast('Bot 설정은 원래 창에서 열어 주세요.'); } }}><div className="solo">{dockEl}</div></Bx.Provider>;
+  const duePhaseCount = useMemo(() => duePhases(w.phases || [], w.today).length, [w.phases, w.today]);
   return (
     <Bx.Provider value={bx}>
     <div className={'shell' + (dock ? ' has-dock' : '') + (slim ? ' is-slim' : '')}>
-      <Rail tabs={tabs} now={now} go={go} badge={{ lab: labCount, approve: waitingFor(w).length, notebook: w.notebook?.todo || 0 }} slim={slim} setSlim={setSlim} />
+      <Rail tabs={tabs} now={now} go={go} badge={{ lab: labCount, schedule: duePhaseCount, approve: waitingFor(w).length, notebook: w.notebook?.todo || 0 }} slim={slim} setSlim={setSlim} w={w} labs={labs} goLab={goLab} newBlank={newBlank} />
       <div className="col">
         <TopBar w={w} me={me} byId={byId} bots={botIndex} guest={guest} userName={userName} onReset={onLogout} enter={id => enter(id)} labs={labs} goLab={goLab} newBlank={newBlank}
           theme={theme} toggleTheme={toggle} pop={pop} setPop={setPop} openFind={() => { setPop(null); setFinding(true); }} startTour={() => setTouring(true)}
@@ -271,7 +301,7 @@ function Main({ w, setW, g, bots, guest, userName, onLogout, enter, toast, labs,
         <div className="work">
           <main className="page wide">
             {now === 'lab' && (welcome ? <SetupWelcome w={w} openChat={() => { setRoom('setup'); setDock(true); }} fill={t => fillRef.current?.(t)} /> : <LabMap w={w} talk={talk} act={act as Act} />)}
-            {now === 'schedule' && <Schedule w={w} open={open} />}
+            {now === 'schedule' && <Schedule w={w} open={open} act={act as Act} tell={(to, about, text) => tellTo({ to, about, text })} />}
             {now === 'approve' && <Approvals w={w} act={act as Act} open={open} />}
             {now === 'notebook' && <NotebookView w={w} act={act as Act} open={open} pick={note} onPick={() => {}} tell={(to, about, text) => tellTo({ to, about, text })} plan={() => { setRoom('me'); setAbout(undefined); setDock(true); setTimeout(() => fillRef.current?.('다음 실험 준비해 줘: '), 60); }} toast={toast} />}
             {now === 'graph' && <Ontology w={w} focus={focus} setFocus={setFocus} talk={talk} want={spot} />}
@@ -289,7 +319,7 @@ function Main({ w, setW, g, bots, guest, userName, onLogout, enter, toast, labs,
       <Tour on={touring} done={() => setTouring(false)} />
       {facing && <Suspense fallback={null}><FaceEditor w={w} id={facing} setW={setW} toast={toast} close={() => setFacing('')} /></Suspense>}
       {report && <UsageReport w={w} start={report} close={() => setReport(null)} open={open} />}
-      <Usability w={w} enter={id => enter(id)} toast={toast} />
+      <Usability w={w} enter={id => enter(id)} go={go} newBlank={newBlank} toast={toast} />
       <AdvancedGuide w={w} tab={now} reportOpen={!!report} enter={id => enter(id)} go={go} newBlank={newBlank} />
     </div>
     </Bx.Provider>

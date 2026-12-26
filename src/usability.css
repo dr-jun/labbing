@@ -144,7 +144,8 @@
 .qw-node.done b::after { content: ''; width: 6px; height: 3px; border: 1.8px solid var(--q-gold-ink); border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
 
 /* 아래 단추 */
-.qw-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.qw-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.qw-foot .qw-btn { padding: 0 11px; font-size: 13px; }
 .qw-quit { margin-right: auto; padding: 4px 0; border: 0; background: none; font-size: 13px; color: var(--q-muted); }
 .qw-quit:hover { color: var(--q-ink); }
 .qw-btn { height: 34px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 10px; background: var(--q-panel); color: var(--q-ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
@@ -385,3 +386,18 @@
 }
 .qw-adv { display: block; width: 100%; margin-top: 8px; padding: 6px 4px; border: 0; background: none; color: rgba(236, 234, 255, .86); font-size: 12.5px; text-align: center; cursor: pointer; }
 .qw-adv:hover { color: #fff; text-decoration: underline; }
+.qw-mini-row { display: grid; gap: 8px; margin-top: 6px; }
+.qw-mini { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.qw-mini em { font-style: normal; color: var(--q-gold); font-weight: 700; white-space: nowrap; }
+.qw-mini span { min-width: 0; }
+.qw-mini-acts { display: flex; align-items: center; gap: 6px; }
+.qw-mini-acts .qw-btn { flex: 1; height: 30px; padding: 0 10px; font-size: 12.5px; }
+.qs-exit { margin-top: 10px; padding: 6px 10px; border: 0; background: none; color: var(--q-ink2); font-size: 13.5px; cursor: pointer; transition: color .15s; }
+.qs-exit:hover { color: #fff; text-decoration: underline; }
+.qs-after-acts { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.qs-sub-btn { height: 38px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .24); border-radius: 10px; background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color .15s; }
+.qs-sub-btn:hover { background: rgba(255, 255, 255, .16); }
+.ev-next { display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--raised); }
+.ev-next-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.ev-next-sub { font-size: 13.5px; line-height: 1.5; color: var(--ink2); word-break: keep-all; }
+.ev-next-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }

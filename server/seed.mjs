@@ -19,7 +19,7 @@ export function emptyOnto() {
 }
 
 export function emptyWorkspace(name, kind = 'academic', owner = '연구 책임자') {
-  return { id: uid(), name, kind, demo: false, members: [{ id: uid(), name: owner, role: '연구실 관리자', color: 'blue' }], onto: emptyOnto(), audit: [], revision: 0 };
+  return { id: uid(), name, kind, demo: false, members: [{ id: uid(), name: owner, role: '연구실 관리자', color: 'blue' }], onto: emptyOnto(), phases: [], audit: [], revision: 0 };
 }
 
 // 빈 연구실(0.18.0): 이름과 책임자 한 사람만 있는 연구실입니다. 나머지는 온보딩 안내를 따라 사람이 채웁니다.
@@ -494,6 +494,24 @@ export function seedLab() {
   ask('2026-11-11T16:20:00', '송미경', 'flag_calibration', '교정 요청', ent1('equipment', 'Cytek Aurora'), '교정 기한이 11월 10일에 지났어요.');
   ask('2026-11-11T11:05:00', '권소연', 'reorder', '주문 요청', trypsin, '유효기간이 11월 14일에 끝나요.');
   ask('2026-11-10T15:40:00', '임현우', 'order_animal', '마우스 주문 요청', strain, '수컷 8주령 12마리, 11월 24일 입고 희망.');
+  // 2026-12-22 프로젝트별 멀티월 단계 · 담당자 · 마감 체크인 예시(기준일 2026-11-12).
+  // P-07(3일 남음)과 P-02(2일 지남)가 마감 체크인 카드에 바로 떠서 완료 · 기간 재설정 흐름을 체험할 수 있습니다.
+  const projId = code => o.entities.find(x => x.type === 'project' && x.name.startsWith(code + ' ·'))?.id;
+  const mkPhase = (code, title, start, end, ownerName, status, note = '') => {
+    const projectId = projId(code), ownerId = pid(ownerName) || '';
+    return projectId ? { id: uid(), projectId, title, start, end, ownerId, status, note, createdAt: '2026-09-01T09:00:00Z', createdBy: '김 교수', updatedAt: '2026-11-10T09:00:00Z', history: [] } : null;
+  };
+  w.phases = [
+    mkPhase('P-07', 'MC903 모델 구축 · 1차 유세포 측정', '2026-09-01', '2026-11-05', '최민재', '완료', '초기 코호트 측정(R-1181) 완료'),
+    mkPhase('P-07', 'CD4 T세포 재현 검증 · Lot 비교', '2026-10-15', '2026-11-15', '최민재', '진행 중', 'Anti-CD4 두 Lot 비교 실험 · Figure 2B 수치 확인'),
+    mkPhase('P-07', 'TSLP 원고 Figure 확정 · 투고 준비', '2026-11-16', '2027-01-31', '김 교수', '예정', '보충 자료 및 Methods 최종 점검'),
+    mkPhase('P-02', '귀 두께 · TEWL 측정 프로토콜 표준화', '2026-08-01', '2026-11-10', '송미경', '진행 중', '장비 교정 기준 및 측정자 간 편차 확인'),
+    mkPhase('P-02', '표준화 SOP 등록 · 신입 교육', '2026-11-15', '2027-01-15', '송미경', '예정', '신입 연구원 실습 체크리스트 포함'),
+    mkPhase('P-06', '아토피 병변 피부 단일세포 라이브러리 제작', '2026-09-15', '2026-12-20', '박지민', '진행 중', '환자 시료 배치 1~3 전처리'),
+    mkPhase('P-06', '세포 군집 분석 · 공간 전사체 통합', '2026-12-21', '2027-03-31', '서지안', '예정', '통합 아틀라스 및 주석 검증'),
+    mkPhase('P-12', '항-TSLP 항체 용량별 비임상 효능 시험', '2026-10-01', '2026-12-31', '정우람', '진행 중', '저·중·고용량 군별 피부염 지표 비교'),
+    mkPhase('P-12', '산학 중간 보고서 · 특허 명세서 초안', '2027-01-01', '2027-03-15', '김 교수', '예정', '공동연구 파트너 검토 회의 예정')
+  ].filter(Boolean);
   return w;
 }
 

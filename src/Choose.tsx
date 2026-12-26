@@ -1,24 +1,50 @@
-// 첫 화면의 두 갈래(2026-12-11 사용자 결정): 일반 사용자는 시작 인트로와 미션 체험으로, '모두의 AI 실험실' 최종 보고서 심사는
-// 2분 시연 영상과 같은 판(별도 서비스 labbing-report)으로 바로 보냅니다. 주소에 lang · eval이 있으면 고르지 않고 바로 들어갑니다.
-import { EN } from './i18n';
+// 첫 화면 선택(2026-12-21): 게임형 미션 데모 vs 미션 없는 일반 데모(실험실 살펴보기) + 우리 랩 만들기 바로가기.
+// ?eval=1 · ?guide=advanced · ?mode=... · ?lab= · ?invite= · ?chat= 등 직접 목적지가 있으면 건너뜁니다.
+import { EN, switchLang } from './i18n';
 import './choose.css';
 
-export const REPORT_URL = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REPORT_URL || '';
-// 영어판(보고서용 판은 한국어뿐), 주소의 lang · eval=1 · /en 으로 들어오면 고르지 않습니다.
-export const wantsChoose = () => { if (!REPORT_URL) return false; const q = new URLSearchParams(location.search); return !EN && !q.has('lang') && q.get('eval') !== '1' && !/^\/en\/?$/.test(location.pathname); };
+export const wantsChoose = () => {
+  const q = new URLSearchParams(location.search);
+  return q.get('eval') !== '1' && q.get('guide') !== 'advanced' && !q.has('mode') && !q.has('chat') && !q.has('lab') && !q.has('invite');
+};
 
-export function Choose({ onGeneral }: { onGeneral: () => void }) {
-  return <div className="choose" data-i18n-skip>
+export function Choose({ onMission, onBrowse, onOwn, onOther, blank, wait }: {
+  onMission: () => void;
+  onBrowse: () => void;
+  onOwn: () => void;
+  onOther: () => void;
+  blank?: { name: string; open: () => void };
+  wait?: string;
+}) {
+  return <div className="choose">
     <div className="choose-in">
-      <p className="choose-brand"><img src="/favicon-trio-v1.2.0.png" alt="" width={28} height={28} />Labbing</p>
-      <h1>어떤 데모로 들어갈까요?</h1>
-      <div className="choose-btns">
-        <button type="button" className="choose-btn is-main" onClick={onGeneral}>
-          <b>일반 사용자용 게임형 미션 데모</b><span>가상 실험실 이야기를 따라 미션 10개를 체험해요.</span>
+      <div className="choose-top">
+        <p className="choose-brand"><img src="/favicon-trio-v1.2.0.png" alt="" width={28} height={28} />Labbing</p>
+        <button type="button" className="choose-lang" data-i18n-skip onClick={() => switchLang(EN ? 'ko' : 'en')} aria-label={EN ? '한국어로 보기 (Korean)' : 'View in English'}>
+          {EN ? '한국어' : 'English'}
         </button>
-        <a className="choose-btn" href={REPORT_URL} target="_top">
-          <b>모두의 AI 실험실 최종 보고서용 데모</b><span>2분 시연 영상과 같은 화면으로 바로 열려요.</span>
-        </a>
+      </div>
+      <h1>어떻게 시작할까요?</h1>
+      <div className="choose-btns">
+        <button type="button" className="choose-btn is-main" disabled={!!wait} onClick={onMission}>
+          <b>게임형 미션 데모</b><span>가상 실험실 이야기를 따라 미션 10개를 하나씩 체험해요.</span>
+        </button>
+        <button type="button" className="choose-btn" disabled={!!wait} onClick={onBrowse}>
+          <b>실험실 살펴보기</b><span>미션 없이 일반 데모로 바로 들어가 모든 메뉴와 Bot을 찬찬히 둘러봐요.</span>
+        </button>
+      </div>
+      <div className="choose-own">
+        <div className="choose-own-txt">
+          <b>우리 랩 만들기</b>
+          <span>예시 데이터 대신 우리 연구실의 사람 · 방 · 장비 · 시약을 10단계로 직접 꾸며 봐요.</span>
+        </div>
+        <div className="choose-own-acts">
+          {blank && <button type="button" className="choose-own-btn is-open" disabled={!!wait} onClick={blank.open}><span>{blank.name}</span> 이어서 하기</button>}
+          <button type="button" className="choose-own-btn" disabled={!!wait} onClick={onOwn}>{blank ? '새로 만들기' : '우리 랩 만들기'}</button>
+        </div>
+      </div>
+      <div className="choose-foot">
+        {wait ? <span role="status">{wait}</span> : <button type="button" className="link" onClick={onOther}>다른 구성원 권한으로 들어가 보기</button>}
       </div>
     </div>
   </div>;

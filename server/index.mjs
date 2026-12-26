@@ -27,6 +27,7 @@ import { addRelay, deliver, waiting, relaysView, relayAction } from './relay.mjs
 import { layoutView } from './layout.mjs';
 import { facilityAction, entryView, FACILITY_ACTIONS } from './facility.mjs';
 import { presenceView, presenceAction, DAILY } from './daily.mjs';
+import { PHASE_ACTIONS, phasesView, phaseAction, readPhase, phaseTurn } from './phases.mjs';
 import { NOTE_ACTIONS, notebookAction, notebookList, notebookEntry, notebookNews, judgeNote, saveJudge, noticesWaiting, deliverNotices } from './notebook.mjs';
 import { floorplanRoute } from './floorplan.mjs';
 import { faceImage, faceRoute } from './faces.mjs';
@@ -169,7 +170,7 @@ export function createApp({ dataDir = process.env.LABBING_DATA_DIR || path.join(
       // 0.23.0 이 사람의 출입 상태(동물실 · 생물안전 2등급 방마다 교육을 받았는지)
       entry: entryView(w, sc),
       // 고침 11: 누가 어디에서 무엇을 하는지(각자 알린 것 · 예약 · 실행)와 실험노트의 새 소식
-      presence: presenceView(w, sc), notebook: notebookNews(w, sc),
+      presence: presenceView(w, sc), notebook: notebookNews(w, sc), phases: phasesView(w, sc),
       // 보낼 때만 만듭니다(빼고 보낼 때는 만들지 않습니다).
       ontoTag: ontoTag(onto(w)) + '.' + createHash('sha1').update(JSON.stringify(sc.see)).digest('hex').slice(0, 10), get onto() { return slim(o); }, story: w.story || null, issues: findIssues(o, base.today), stats: stats(o), writers: writers(w),
       // 감사 기록은 볼 수 있는 대상의 것만 보냅니다. 대상이 없는 기록(초대 · 구성 · 권한 변경)은 책임자만 봅니다.
@@ -360,10 +361,11 @@ export function createApp({ dataDir = process.env.LABBING_DATA_DIR || path.join(
           const p = await body(req);
           // 분석 실행 · 재현 확인은 게이트웨이의 답을 받는 /analysis 길로만 기록합니다(여기서 결과를 지어 보낼 수 없게).
           check(p.type !== 'analysis.run' && p.type !== 'analysis.verify', '분석 실행은 실행 카드에서 해 주세요.', 400);
-          const r = store[/^(relay|presence)\./.test(String(p.type)) ? 'light' : 'update'](wid, current => {
+          const r = store[/^(relay|presence|phase)\./.test(String(p.type)) ? 'light' : 'update'](wid, current => {
             // 그 영역을 바꿀 수 있는 사람인지 먼저 확인합니다(책임자만 하는 일은 책임자인지).
             const a = auth.permission(current, user, true), s2 = scopeFor(current, a.memberId, a.role);
             if (String(p.type).startsWith('relay.')) { check(s2, '누구로 볼지 먼저 골라 주세요.', 409); return relayAction(current, s2, a.memberId, p.type, p.payload || {}); }
+            if (PHASE_ACTIONS.includes(p.type)) { check(s2, '누구로 볼지 먼저 골라 주세요.', 409); return phaseAction(current, s2, a.memberId, p.type, p.payload || {}); }
             // 고침 11: 내 근무 상태와 실험노트도 지금 고른 사람의 이름으로 합니다.
             if (String(p.type).startsWith('presence.') || NOTE_ACTIONS.includes(p.type)) { check(s2, '누구로 볼지 먼저 골라 주세요.', 409); return (NOTE_ACTIONS.includes(p.type) ? notebookAction : presenceAction)(current, s2, a.memberId, p.type, p.payload || {}); }
             // 0.23.0 지도에서 하는 시설 일(예약 · 마우스 주문 요청)은 지금 고른 사람의 이름으로 합니다.
@@ -439,12 +441,18 @@ export function createApp({ dataDir = process.env.LABBING_DATA_DIR || path.join(
           else if (inCustom) { const first = routeByRules(message, se.onto); routed = ['capture', 'record', 'add', 'sample_table', 'compare'].includes(first.intent) ? { ...first, router: 'rule' } : { intent: 'talk', router: 'bot' }; }
           // 0.24.0 논문과 우리 기록의 조건 비교(PMID · PMCID · DOI · 제목, 또는 '논문'과 '비교'가 함께 나온 말).
           else if (!room.channel && asksCompare(message) && !asksRelay(message)) routed = { intent: 'compare', router: 'rule' };
-          // 0.22.0 분석해 달라는 말(검정 · 재현 확인 · 다시 돌리기)은 Bot이 분석 도구로 받습니다(실행은 카드를 사람이 눌러야).
-          else if (analysisOn() && se.see.data !== 'none' && !(cfg.off || []).includes('analysis') && cfg.mode !== 'read' && !room.channel && ASKS_ANALYSIS.test(message)) routed = { intent: 'talk', router: 'rule' };
+          // 2026-12-22 Project multi-month phase rule handler
+          else if (!room.channel && !asksRelay(message)) {
+            const ph = readPhase(message, view(se.onto), phasesView(w, se), dayOf(onto(w)));
+            if (ph) routed = { ...ph, router: 'rule' };
+            else if (analysisOn() && se.see.data !== 'none' && !(cfg.off || []).includes('analysis') && cfg.mode !== 'read' && ASKS_ANALYSIS.test(message)) routed = { intent: 'talk', router: 'rule' };
+            else routed = await route(aboutEnt ? message + ' (' + aboutEnt.name + ')' : message, se.onto, aiOnce());
+          }
           else routed = await route(aboutEnt ? message + ' (' + aboutEnt.name + ')' : message, se.onto, aiOnce());
+
           // 판정 모델만 비교라고 본 말(논문을 가리키지 않은 말)은 이야기로 답합니다.
           if (routed.intent === 'compare' && !attachment && !asksCompare(message)) routed = { intent: 'talk', router: routed.router };
-          if (aboutEnt && !attachment && !['capture', 'talk', 'add', 'relay', 'compare', ...DAILY].includes(routed.intent)) routed = withAbout(routed, aboutEnt, message);
+          if (aboutEnt && !attachment && !['capture', 'talk', 'add', 'relay', 'compare', 'phase', ...DAILY].includes(routed.intent)) routed = withAbout(routed, aboutEnt, message);
           // 0.20.0 다른 사람의 개인 Bot 방에서 받을 사람 없이 전해 달라고 하면 그 사람에게 전합니다("내일 랩미팅 10시라고 전해 줘").
           const owner = room.about?.type === 'person' ? room.about : null;
           if (owner && !attachment && !picked && tellsHere(message)) routed = { intent: 'relay', router: 'rule' };
@@ -609,6 +617,18 @@ export function createApp({ dataDir = process.env.LABBING_DATA_DIR || path.join(
               return exId;
             });
             return json(res, 201, viewOf(r.workspace, user));
+          }
+          if (routed.intent === 'phase') {
+            if (cfg.mode === 'read' && routed.op !== 'list') {
+              const r = store.light(wid, current => pushChat(current, keyOf(current), userMsg, msg('agent', 'This Bot is set to read-only mode. No changes were applied.', { intent: 'denied', router: 'rule', speaker: speakerOf(bot, sc.person.id) })));
+              return json(res, 200, viewOf(r.workspace, user));
+            }
+            const r = store.light(wid, current => {
+              const a = auth.permission(current, user), s2 = narrow(current, scopeFor(current, a.memberId, a.role), cfg);
+              const out = phaseTurn(current, s2, a.memberId, routed, dayOf(onto(current)));
+              pushChat(current, keyOf(current), userMsg, msg('agent', out.text, { intent: 'phase', router: 'rule', speaker: speakerOf(bot, s2.person.id), ...(out.suggestions ? { suggestions: out.suggestions } : {}) }));
+            });
+            return json(res, 200, done(viewOf(r.workspace, user)));
           }
           const r = store.light(wid, current => { const a = auth.permission(current, user), s2 = narrow(current, scopeFor(current, a.memberId, a.role), cfg), before = stepBefore(current, user); if (routed.intent === 'presence' && routed.set) { presenceAction(current, s2, a.memberId, 'presence.set', routed.set); s2.ws.presence = current.presence; } pushChat(current, keyOf(current), userMsg, reply(s2.ws, a.memberId, routed, message, dayOf(onto(current)))); if (before) nextStep(current, user, keyOf(current), before); });
           return json(res, 200, done(viewOf(r.workspace, user)));

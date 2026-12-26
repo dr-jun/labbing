@@ -12,6 +12,7 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type C
 import { api } from './api';
 import { AGENT_NAMES, ownFace, spriteSrc } from './sprites';
 import { useRoster } from './bots/store';
+import type { Tab } from './Shell';
 import type { ChatMsg, Workspace } from './types';
 import { Coach } from './Coach';
 import { ASKS, SCENES } from './Scenes';
@@ -233,7 +234,7 @@ const CREW = ['onto', 'bit', 'check', 'buy', 'prep'];
 function Head({ who, low, tag, title, right, fold, onDrag }: { title?: string; onDrag?: (e: ReactPointer) => void; who: Who; low?: boolean; tag: string; right?: ReactNode; fold?: { open: boolean; toggle: () => void } }) {
   return <div className={'qw-head' + (onDrag ? ' can-drag' : '')} onPointerDown={onDrag} title={onDrag ? '끌어서 옮길 수 있어요' : undefined}><span className="qw-person"><img src={face(who, low)} alt="" /></span>
     <div className="qw-who"><span className="qw-tag"><em>{tag}</em></span><span className="qw-step"><b>{PEOPLE[who].name}</b> <span className="role">{PEOPLE[who].role}</span> <Ex /></span>{title && <b className="qw-htitle">{title}</b>}</div>
-    {right}{fold && <button type="button" className="qw-x" aria-label={fold.open ? '접기' : '펴기'} onClick={fold.toggle}>{fold.open ? '–' : '+'}</button>}</div>;
+    {right}{fold && <button type="button" className="qw-x" aria-label={fold.open ? '잠시 접고 자유롭게 둘러보기' : '미션 다시 펴기'} title={fold.open ? '잠시 접고 자유롭게 둘러보기' : '미션 다시 펴기'} onClick={fold.toggle}>{fold.open ? '–' : '+'}</button>}</div>;
 }
 // Bot 팀에 맡긴 일: 끝낸 칸은 그 Bot 얼굴 + 금빛 체크, 지금 칸은 크게, 남은(건너뛴) 칸은 번호만. 잇는 선은 진행 표시입니다.
 function Chain({ list, recs, now }: { list: Task[]; recs: Rec[]; now: number }) {
@@ -286,16 +287,16 @@ export function EvalGate({ personas, enter }: { personas: Pick[]; enter: (id: st
   return <Gate n={TASKS.length} no={() => { dropParam(); setOn(false); }} go={() => { arm(); setOn(false); if (lead) enter(lead.id); }} ready={!!lead} />;
 }
 
-export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: string | null) => void; toast: (t: string) => void }) {
-  const [s, setS] = useState<State | null>(load), [open, setOpen] = useState(true), [now, setNow] = useState(Date.now()), [at, setAt] = useState(0), [away, setAway] = useState(false), [sending, setSending] = useState(false);
+export function Usability({ w, enter, go, newBlank, toast }: { w: Workspace; enter: (id: string | null) => void; go: (t: Tab) => void; newBlank: () => void; toast: (t: string) => void }) {
+  const [s, setS] = useState<State | null>(load), [open, setOpen] = useState(true), [now, setNow] = useState(Date.now()), [at, setAt] = useState(0), [away, setAway] = useState(false), [sending, setSending] = useState(false), [noRaffle, setNoRaffle] = useState(false);
   mine = w.personas.find(p => p.name === PEOPLE.me.name)?.avatar || '';
   const bots = useRoster(r => r.bots).map(b => b.id), routine = useRoster(r => r.routineAt) != null;
   const put = (next: State | null) => { setS(next); if (next) sessionStorage.setItem(KEY, JSON.stringify(next)); else sessionStorage.removeItem(KEY); };
-  // 시작: 고르는 화면의 [시작](EvalGate), ?eval=1, 또는 안내 메뉴 · 찾기 창의 '사용성 평가 참여'
+  // 시작: 고르는 화면의 [시작](EvalGate), ?eval=1, 또는 안내 메뉴 · 찾기 창의 '초보자 가이드'
   useEffect(() => {
-    const start = () => { put(fresh(w)); setOpen(true); };
+    const start = () => { setNoRaffle(false); put(fresh(w)); setOpen(true); };
     const onAdv = () => setS(prev => prev && (prev.step === 'intro' || prev.step === 'sent') ? null : prev);
-    if (sessionStorage.getItem(GO)) { sessionStorage.removeItem(GO); put({ ...fresh(w), starting: true }); }
+    if (sessionStorage.getItem(GO)) { sessionStorage.removeItem(GO); setNoRaffle(false); put({ ...fresh(w), starting: true }); }
     else if (wantsEval() && !load()) { start(); dropParam(); }
     window.addEventListener('labbing:eval', start);
     window.addEventListener('labbing:advanced', onAdv);
@@ -365,7 +366,14 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
   // 걸린 시간은 큰 창을 읽고 [미션 시작]을 누른 때부터 잽니다.
   const begin = () => { if (!task) return; morph(); if (s.back) { put({ ...s, step: 'task', back: false }); return; } launch(s); };
   const next = (st: State) => { morph(); put(st.i + 1 < n ? { ...st, step: 'open', i: st.i + 1 } : { ...st, step: 'rate' }); };
-  const quit = () => { if (confirm(tr('평가를 그만둘까요? 지금까지 한 것은 보내지 않아요.'))) put(null); };
+  const finishToBrowse = (msg = '이제 연구실의 모든 메뉴와 Bot을 자유롭게 살펴볼 수 있어요.') => { put(null); go('lab'); toast(msg); };
+  const quit = () => {
+    const doneCount = s.recs.filter(r => r.done).length;
+    if (doneCount === 0 || confirm(tr('미션을 마치고 자유롭게 살펴볼까요? 지금까지 진행한 미션 기록은 보내지 않아요.'))) {
+      put(null);
+      toast('자유 살펴보기 모드예요. 미션 없이 모든 메뉴와 Bot을 찬찬히 볼 수 있어요.');
+    }
+  };
   const skip = () => task && next({ ...s, recs: [...s.recs, { key: task.key, ms: Date.now() - s.t0, done: false, skipped: true, seq: null }] });
   const send = async () => {
     setSending(true);
@@ -403,7 +411,8 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
         <div className="qs-line is-do"><p className="qs-who"><b>그래서 내가 할 일</b></p><p className="qs-q">{nb(task.goal)}</p></div>
         <Terms list={task.terms} />
         <div className="qs-go"><button type="button" className="qs-btn" autoFocus onClick={begin}>{s.back ? '이어서 하기' : '미션 시작'}</button></div>
-        {s.back ? <p className="qs-note">하던 자리로 돌아가요.</p> : s.i === 0 && <p className="qs-note">시작하면 누를 곳을 화면에 하나씩 표시해 드려요.<br />{n}개 · 15분 안쪽 · 언제든 그만둘 수 있어요.</p>}
+        <button type="button" className="qs-exit" onClick={quit}>미션 닫고 자유롭게 살펴보기</button>
+        {s.back ? <p className="qs-note">하던 자리로 돌아가요.</p> : s.i === 0 && <p className="qs-note">시작하면 누를 곳을 화면에 하나씩 표시해 드려요.<br />{n}개 · 15분 안쪽 · 언제든 접거나 자유 살펴보기로 바꿀 수 있어요.</p>}
         <Seg n={n} at={s.i} recs={s.recs} />
       </div>
     </Scene>
@@ -421,6 +430,11 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
       {after ? <div className="qs-link is-next"><Face who={after.by} size={48} low={!!after.low} /><p><em>다음 미션</em>{nb(after.title)}</p></div> : <p className="qs-took is-last">{T.last}</p>}
       <Chain list={list} recs={s.recs} now={s.i} />
       <div className="qs-go"><button type="button" className="qs-btn" disabled={score === null} onClick={() => next(s)}>{score === null ? '쉬움 점수를 먼저 골라 주세요' : after ? '다음 미션 보기' : '설문으로 가기'}</button></div>
+      {after ? <button type="button" className="qs-exit" onClick={quit}>여기서 마치고 자유롭게 살펴보기</button>
+        : <div className="qs-after-acts">
+            <button type="button" className="qs-sub-btn" onClick={() => finishToBrowse()}>설문 없이 연구실 자유 살펴보기</button>
+            <button type="button" className="qs-sub-btn" onClick={() => { put(null); newBlank(); }}>우리 랩 만들기</button>
+          </div>}
     </Scene>
   ); }
 
@@ -433,7 +447,13 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
       <><i className="qs-fade" aria-hidden="true" />{open && !over && <Coach key={coachKey} task={coachKey} onStep={setAt} onCover={() => { setPos(null); setAway(v => !v); }} />}
       <aside className={'qw land' + (open ? '' : ' is-folded') + (away ? ' is-away' : '') + (pos ? ' is-moved' : '')} style={{ ...tone, ...moved }} aria-label={'미션 ' + (s.i + 1) + ' / ' + n}>
         <Head onDrag={drag} title={task.title} who={task.by} low={!!task.low} tag={'미션 ' + (s.i + 1) + ' / ' + n} right={<span className="qw-time"><Clock /> {mmss(ms)}</span>} fold={{ open, toggle: () => setOpen(!open) }} />
-        {!open && <p className="qw-mini">{task.title}</p>}
+        {!open && <div className="qw-mini-row">
+          <div className="qw-mini"><em>자유 살펴보기 중</em> <span>{task.title}</span></div>
+          <div className="qw-mini-acts">
+            <button type="button" className="qw-btn go" onClick={() => setOpen(true)}>미션 이어하기</button>
+            <button type="button" className="qw-btn" disabled={over} onClick={quit}>미션 끝내기</button>
+          </div>
+        </div>}
         <div className="qw-body">
           <h2 className="qw-title">{task.title}</h2>
           <p className="qw-say">“{nb(task.msg)}”</p>
@@ -445,8 +465,9 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
           <p className="qw-label qw-cnt">{T.count}<span>{got} / {n}</span></p>
           <Chain list={list} recs={s.recs} now={s.i} />
           <div className="qw-foot">
-            <button type="button" className="qw-quit" disabled={over} onClick={quit}>그만두기</button>
-            <button type="button" className="qw-btn" disabled={over} onClick={() => { morph(); put({ ...s, step: 'open', back: true }); }}>‹ 미션 설명</button>
+            <button type="button" className="qw-quit" disabled={over} onClick={quit}>자유 살펴보기</button>
+            <button type="button" className="qw-btn" disabled={over} onClick={() => setOpen(false)} title="안내를 잠시 끄고 화면을 찬찬히 봐요">잠시 접기</button>
+            <button type="button" className="qw-btn" disabled={over} onClick={() => { morph(); put({ ...s, step: 'open', back: true }); }}>‹ 설명</button>
             <button type="button" className="qw-btn" disabled={over} onClick={skip}>건너뛰기</button>
           </div>
         </div>
@@ -462,7 +483,7 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
       {s.step === 'rate' && <div className="ev-body ev-scroll">
         <p>써 본 느낌에 가장 가까운 것을 골라 주세요.</p>
         <ol className="ev-sus">{UMUX.map((q, j) => <li key={j}><span>{q}</span><div className="ev-scale" role="group" aria-label={q}>{TEN.map(v => <button type="button" key={v} className={s.umux[j] === v ? 'on' : ''} aria-pressed={s.umux[j] === v} onClick={() => put({ ...s, umux: s.umux.map((x, k) => k === j ? v : x) })}>{v}</button>)}</div><p className="ev-ends"><span>전혀 아니다</span><span>매우 그렇다</span></p></li>)}</ol>
-        <div className="ev-foot"><button type="button" className="link" onClick={quit}>그만두기</button><button type="button" className="primary sm" disabled={s.umux.some(v => v === null)} onClick={() => put({ ...s, step: 'more' })}>다음</button></div>
+        <div className="ev-foot"><button type="button" className="link" onClick={() => finishToBrowse()}>설문 건너뛰고 살펴보기</button><button type="button" className="primary sm" disabled={s.umux.some(v => v === null)} onClick={() => put({ ...s, step: 'more' })}>다음</button></div>
       </div>}
       {s.step === 'more' && <div className="ev-body ev-scroll">
         <p className="ev-sub">아래는 모두 고르지 않아도 돼요. 바로 [보내기]를 눌러도 돼요. {PROMISES[0]}</p>
@@ -470,14 +491,22 @@ export function Usability({ w, enter, toast }: { w: Workspace; enter: (id: strin
         {LAB.map(q => <fieldset key={q.key} className="ev-q"><legend>{q.q}</legend>{radio('l-' + q.key, q.options, s.lab?.[q.key], v => put({ ...s, lab: { ...(s.lab || {}), [q.key]: v } }))}</fieldset>)}
         {MORE.slice(1).map(q => <fieldset key={q.key} className="ev-q"><legend>{q.q}</legend>{radio('m-' + q.key, q.options, s[q.key], v => put({ ...s, [q.key]: v }))}</fieldset>)}
         <label className="ev-note">남기고 싶은 말(300자, 이름 · 연락처는 적지 마세요)<textarea maxLength={300} value={s.comment} onChange={e => put({ ...s, comment: e.target.value })} rows={2} /></label>
-        <div className="ev-foot"><button type="button" className="link" onClick={quit}>그만두기</button><button type="button" className="primary sm" disabled={sending} onClick={send}>{sending ? '보내는 중…' : '보내기'}</button></div>
+        <div className="ev-foot"><button type="button" className="link" onClick={() => finishToBrowse()}>설문 건너뛰고 살펴보기</button><button type="button" className="primary sm" disabled={sending} onClick={send}>{sending ? '보내는 중…' : '보내기'}</button></div>
       </div>}
       {s.step === 'sent' && s.result && <div className="ev-body ev-scroll">
         <p>보내 주신 답의 사용성 점수(SUS 환산)는 {s.result.sus}점이에요. 지금까지 {s.result.n}명이 참여했고 평균은 {s.result.mean ?? '—'}점이에요.</p>
         {s.raffled ? <p className="ev-hint"><b>응모했어요</b> 당첨되면 남긴 번호로 연락드려요.</p>
-          : s.ticket ? <Raffle ticket={s.ticket} toast={toast} done={() => put({ ...s, raffled: true, ticket: undefined })} close={() => put(null)} />
-          : <div className="ev-foot"><button type="button" className="ghost sm" onClick={() => { put(null); window.dispatchEvent(new Event('labbing:advanced')); }}>심화 가이드로 더 써 보기</button><button type="button" className="primary sm" onClick={() => put(null)}>닫기</button></div>}
-        {s.raffled && <div className="ev-foot"><button type="button" className="ghost sm" onClick={() => { put(null); window.dispatchEvent(new Event('labbing:advanced')); }}>심화 가이드로 더 써 보기</button><button type="button" className="primary sm" onClick={() => put(null)}>닫기</button></div>}
+          : s.ticket && !noRaffle ? <Raffle ticket={s.ticket} toast={toast} done={() => put({ ...s, raffled: true, ticket: undefined })} close={() => setNoRaffle(true)} />
+          : null}
+        {(!s.ticket || noRaffle || s.raffled) && <div className="ev-next">
+          <p className="ev-next-title">이제 연구실의 모든 기능을 자유롭게 살펴볼 수 있어요</p>
+          <p className="ev-next-sub">3D 가상 실험실, 일정, 승인, 실험노트, 관계도, Bot 만들기, 권한 표, 시약 보고서까지 모두 제한 없이 열어 볼 수 있어요.</p>
+          <div className="ev-next-btns">
+            <button type="button" className="primary sm" onClick={() => finishToBrowse()}>연구실 자유 살펴보기</button>
+            <button type="button" className="ghost sm" onClick={() => { put(null); window.dispatchEvent(new Event('labbing:advanced')); }}>심화 가이드 (6가지 기능)</button>
+            <button type="button" className="ghost sm" onClick={() => { put(null); newBlank(); }}>우리 랩 만들기</button>
+          </div>
+        </div>}
       </div>}
       </section>
     </Scene>
